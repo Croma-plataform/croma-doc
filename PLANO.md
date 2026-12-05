@@ -3,11 +3,14 @@
 Atualizado em 10/11/2026. Este é o roteiro do Croma, organizado em **etapas por plataforma** e, dentro delas, em **módulos**. Cada módulo diz o que entrega, de que depende e **quais testes o fecham**. As especificações de cada funcionalidade ficam em `specs/`; o mapa do código, em `CROMA.md`.
 
 - **Etapa atual: 1 — Desktop** (decisão do usuário, 10/11/2026). As outras plataformas já estão planejadas abaixo e começam quando o desktop fechar.
+- **Decisão do usuário (05/12/2026): web completo primeiro, depois o app de celular em Dart.** O Croma web vira o aplicativo inteiro, **totalmente responsivo no desktop e no celular**: todas as interfaces e todos os fluxos (muitos ainda não existem) são criados, revisados e testados no web. Só quando o web estiver bem definido e testado vem o **app de celular nativo em Dart**, que segue as telas e os fluxos aprovados no web. Com isso, a revisão do celular (Etapa 3) deixa de esperar o fim do desktop e anda junto com ele, no web. O que isso muda nas outras etapas (TV, app desktop, `croma-android`) ainda vai ser conversado: veja "Futuro: em conversa" na Etapa 3.
 - **"Desktop"** aqui é a interface web no layout de desktop (no navegador e no app) mais a casca `croma-desktop` (Qt WebEngine com mpv), para Windows.
 - Marque as tarefas feitas neste arquivo. Marcas: `[x]` feito, `[ ]` a fazer, `[?]` a conferir contra o manual.
 
 ## Onde paramos (05/12/2026)
 
+- **Decisão: web completo primeiro, depois app de celular em Dart** (05/12, usuário). O web vira o aplicativo inteiro, responsivo no desktop e no celular, com todos os fluxos; o app nativo em Dart vem depois e segue o web (Etapa 3; pontos ainda em conversa listados lá).
+- **Anotado para fazer: revisão da experiência no celular** (05/12, pedido do usuário; Etapa 3, "Revisão da experiência no celular"). Tamanhos desencontrados nos controles, e o "Tocando agora" com a capa menor no centro e o analisador mais baixo.
 - **Anotado para fazer** (05/12, pedido do usuário): as abas Coleções, Resumo e Gêneros do cabeçalho dependem da última biblioteca aberta e devem seguir o subtipo escolhido na barra lateral (D01, "Abas de apoio presas ao subtipo").
 - **Sessão leve** (05/12, a pedido do usuário: nada que gaste muita memória, sem compilar o servidor nem fazer build do web): feito o **U** da falha do `PlaybackInfo` (D03; `fetchPlaybackKind` em `detailFooter.ts`, lint e Vitest do módulo passando) e a atualização das tabelas de situação (este plano e o `CLAUDE.md`). **Não conferido:** o build do web e o ponta a ponta do detalhe do filme (`test_detalhe_filme.py`); rodar o `verificar.sh` quando houver memória livre.
 - **Uso no web e no celular** (21/11, pedidos do usuário usando o Croma): listas de músicas em linhas (capa pequena, título, duração; artista só quando a lista mistura artistas) em coleções, playlists, aba Músicas, busca e "Mais disso"; tocar uma faixa continua nas seguintes e respeita o aleatório ligado; página da música sem imagem de fundo. Celular (390 px): detalhe empilhado, abas que rolam, sem índice alfabético, cabeçalho curto (só o nome da seção, uma linha com tocar/aleatório/contagem/"Opções de exibição", recolhe ao rolar) e "Tocando agora" em uma coluna. E2E: 237 passaram (novo `test_lista_musicas.py`); unidade 534. Publicado no serviço (8096); a interface anterior ficou em `~/.local/share/croma/web.anterior`. Commits `1f19b21471`, `62b980844c` e `ecb9b12800` no `croma-web`. Nada visto num celular de verdade nem no acervo real (a conta `teste` não entra mais no servidor real).
@@ -488,12 +491,31 @@ Testes da etapa:
 
 ## Etapa 3 — Celular (planejada)
 
+**Decisão do usuário (05/12/2026): web completo primeiro, depois o app de celular em Dart.** A ordem passa a ser:
+
+1. **Web responsivo completo:** desktop e celular no mesmo `croma-web`, com todas as interfaces e fluxos criados, revisados e testados (inclui a "Revisão da experiência no celular", abaixo). O M01 e o M02 viram trabalho do web, feito junto com a etapa 1.
+2. **App de celular em Dart**, depois que o web estiver bem definido e testado. Ele implementa as telas e os fluxos do web; o web é a referência de comportamento, e os testes do web são a lista de conferência.
+
+**Futuro: em conversa (05/12/2026).** Ainda não decidido:
+- se o app em Dart substitui o M03 (casca `croma-android`, fork do jellyfin-android que carrega a interface web numa WebView) e o que fazer com o repositório `croma-android`;
+- se o app em Dart é Flutter e se ele cobre só Android ou também iOS, desktop e TV;
+- onde a TV (etapa 2) e o app desktop (`croma-desktop`, D07 e D20) ficam nessa ordem.
+
+
 | Módulo | O quê |
 |---|---|
 | M01 | Web no layout móvel: 5 abas embaixo (Início, Audiovisual, Áudios, Leitura, Mais), subtipos em chips, margens de 20 px e áreas seguras, alvos de toque de 48 px |
 | M02 | Telas próprias do celular (prancha 16 e 19): série com as abas de temporada, músicas com o mini player acima das abas, player em retrato |
 | M03 | Casca `croma-android`: nome, `namespace`, ícones (já prontos em `logos/app/mobile/`), conexão ao servidor |
 | M04 | Fechamento: roteiro de aceitação num aparelho |
+
+### Revisão da experiência no celular (pedido do usuário, 05/12/2026)
+
+O usuário usa o web no celular desde 21/11. Tudo funciona, mas a interface do celular é a do desktop com os mesmos controles e botões, só reacomodados: há coisas grandes demais e outras pequenas demais. Falta ajuste de experiência. Essa revisão adianta parte do M01 e do M02 e entra quando o usuário pedir.
+
+- [ ] **Revisão geral do layout móvel:** percorrer todas as telas em 390×844 e medir o tamanho dos controles, dos textos e dos alvos de toque (48 px) contra as medidas do celular no manual. O celular não herda a densidade do desktop: cada tela decide o que mostra, o que esconde e em que tamanho. Começar por uma lista do que está grande demais e pequeno demais, tela por tela, com capturas, e combinar a ordem com o usuário.
+- [ ] **"Tocando agora" no celular** (referência do usuário: o player do Spotify). Capa no centro, **menor do que a de hoje**. O fundo com a capa fica como está. Embaixo, o analisador de espectro (a "onda de som"), que **fica, mas mais baixo**, porque hoje ocupa espaço demais; depois a linha do tempo da música e os controles. Seguir as regras do manual (cantos vivos, moldura na capa, Fósforo no foco), e não o visual do Spotify: a referência é a organização da tela. Vale ver a prancha 19 (músicas no celular) antes.
+- [ ] Testes: **E** em `ferramentas/e2e/` com o contexto de celular de 390 px (tamanho da capa e altura do analisador no "Tocando agora", alvos de toque de pelo menos 48 px nas telas revisadas) e **V** capturas de referência do celular.
 
 Testes da etapa:
 
