@@ -6,8 +6,10 @@ Atualizado em 10/11/2026. Este é o roteiro do Croma, organizado em **etapas por
 - **"Desktop"** aqui é a interface web no layout de desktop (no navegador e no app) mais a casca `croma-desktop` (Qt WebEngine com mpv), para Windows.
 - Marque as tarefas feitas neste arquivo. Marcas: `[x]` feito, `[ ]` a fazer, `[?]` a conferir contra o manual.
 
-## Onde paramos (21/11/2026)
+## Onde paramos (05/12/2026)
 
+- **Anotado para fazer** (05/12, pedido do usuário): as abas Coleções, Resumo e Gêneros do cabeçalho dependem da última biblioteca aberta e devem seguir o subtipo escolhido na barra lateral (D01, "Abas de apoio presas ao subtipo").
+- **Sessão leve** (05/12, a pedido do usuário: nada que gaste muita memória, sem compilar o servidor nem fazer build do web): feito o **U** da falha do `PlaybackInfo` (D03; `fetchPlaybackKind` em `detailFooter.ts`, lint e Vitest do módulo passando) e a atualização das tabelas de situação (este plano e o `CLAUDE.md`). **Não conferido:** o build do web e o ponta a ponta do detalhe do filme (`test_detalhe_filme.py`); rodar o `verificar.sh` quando houver memória livre.
 - **Uso no web e no celular** (21/11, pedidos do usuário usando o Croma): listas de músicas em linhas (capa pequena, título, duração; artista só quando a lista mistura artistas) em coleções, playlists, aba Músicas, busca e "Mais disso"; tocar uma faixa continua nas seguintes e respeita o aleatório ligado; página da música sem imagem de fundo. Celular (390 px): detalhe empilhado, abas que rolam, sem índice alfabético, cabeçalho curto (só o nome da seção, uma linha com tocar/aleatório/contagem/"Opções de exibição", recolhe ao rolar) e "Tocando agora" em uma coluna. E2E: 237 passaram (novo `test_lista_musicas.py`); unidade 534. Publicado no serviço (8096); a interface anterior ficou em `~/.local/share/croma/web.anterior`. Commits `1f19b21471`, `62b980844c` e `ecb9b12800` no `croma-web`. Nada visto num celular de verdade nem no acervo real (a conta `teste` não entra mais no servidor real).
 - **Croma em uso** (20/11): o usuário vai usar a versão web por um tempo antes da etapa da TV (Tizen). O servidor roda como serviço (`croma.service`, sobe com o computador; `croma-servidor/croma/scripts/instalar-servico.sh`) e pelo Tailscale (`https://fedora.tail9af647.ts.net:10000`). Feito também: criar biblioteca por seção e tipo, e temas dos documentários como gêneros.
 - **E2E do desktop verde** (20/11): 224 passaram na rodada inteira; as 4 falhas que sobravam eram os testes (e o `ferramentas/tags_v1.py`) mandando o `Trickplay` de volta ao salvar um item pela API, corrigido e conferido (17 passam em `test_tags` e `test_detalhe_filme`). O visual do Início e a aba Imagem passaram.
@@ -20,11 +22,11 @@ Atualizado em 10/11/2026. Este é o roteiro do Croma, organizado em **etapas por
 
 | Área | Situação |
 |---|---|
-| Repositórios, identidade v0.1 "Barras" | Feitos. Faltam pranchas das telas novas (módulo I01) |
-| Servidor (`croma-servidor`) | Fork do Jellyfin v12.4 rodando no Linux com os 160 filmes do acervo. Subtipo da biblioteca e padrão Baú (filmes e séries) feitos, com 107 testes |
-| Interface (`croma-web`) | Tema e marca; **filmes no desktop**: seções na barra lateral, abas e Resumo, detalhe do filme, player, painel de legendas e áudio, tela de carregando. 60 testes, só de lógica pura. O resto ainda é do Jellyfin |
-| App desktop, TV, Android | Forks sem nenhuma mudança. Nada foi visto na TV de verdade |
-| Testes | Só de unidade. Sem testes de componente nem de ponta a ponta; nada roda sozinho (GitHub Actions desligado) |
+| Repositórios, identidade v0.1 "Barras" | Feitos. Pranchas novas 40 a 53 aprovadas (I01); o I03 (teste dos geradores) está em parte |
+| Servidor (`croma-servidor`) | Fork do Jellyfin v12.4 **em uso** no Linux como serviço (`croma.service`), com as bibliotecas reais e acesso pelo Tailscale. Feitos: S01 a S04, S08 e S09; S05 decidido (Intro Skipper, trickplay fora do acervo); S06 (Windows) e S07 (rebase) a fazer |
+| Interface (`croma-web`) | Usada no navegador do computador e do celular desde 20/11. Seções, Audiovisual (filmes, séries, documentários, player), Áudios (músicas e falado), Leitura (Resumo, leitor de HQ e mangá), Fotos, busca, coleções, tags, entrada, ajustes, espera e erro, painel. Faltam, entre outros: leitor de EPUB e PDF, aba Temas dos documentários, conferências com as pranchas (V) |
+| App desktop, TV, Android | `croma-desktop` só com a marca mínima (D07, ainda não compilado); `croma-tizen` e `croma-android` sem mudanças. Nada foi visto na TV de verdade |
+| Testes | Unidade (Vitest e xUnit), componente, ponta a ponta (Playwright), visuais e de servidor, todos pelo `ferramentas/verificar.sh` (21/11: 534 de unidade no web e 237 de ponta a ponta). Nada roda sozinho (GitHub Actions desligado) |
 
 ## Como o plano funciona
 
@@ -86,10 +88,10 @@ Tamanho: **P** (pequeno), **M** (médio), **G** (grande). É só para comparar o
 | D09 | Busca | D01, D02 | M | em parte |
 | D10 | Coleções | D01, S04 | M | feito (13/11/2026) |
 | D11 | Músicas | D02, D07 | G | em parte |
-| D12 | Falado: podcasts e audiolivros | D11, I01 | G | a fazer |
-| D13 | Leitura | D02, I01 | G | a fazer |
+| D12 | Falado: podcasts e audiolivros | D11, I01 | G | em parte |
+| D13 | Leitura | D02, I01 | G | em parte |
 | D14 | Fotos | D02 | M | feito (falta comparar a grade com a prancha 24) |
-| D15 | Tags | — | M | a fazer (decisões tomadas) |
+| D15 | Tags | — | M | feito (falta revisar a spec) |
 | D16 | Entrada e conta | D02 | M | em parte |
 | D17 | Ajustes e calibração | D02 | M | em parte |
 | D18 | Espera e erro | D02 | M | em parte |
@@ -130,6 +132,7 @@ Feito: barra lateral com as seções, cabeçalho com abas, Resumo do Audiovisual
 - [x] Cabeçalho da seção como no manual: rótulo mono `λ 580 nm · 5 FILMES · 1 SÉRIES`, nome em Archivo Expandida e o quadrado na cor (11/11/2026). Fotos fica sem λ (o magenta não é espectral). Código em `features/sections/counts.ts` e `useSectionCounts.ts`.
 - [x] **Gêneros da seção inteira**, com a contagem por subtipo em cada gênero (`SectionGenresView`, `genres.ts`). Gêneros iguais de bibliotecas diferentes se juntam, sem contar acento ou caixa.
 - [ ] **Coleções da seção inteira.** Depende da decisão do usuário sobre o dono das coleções (`specs/colecoes.md`); hoje a aba mostra as da biblioteca aberta.
+- [ ] **Abas de apoio presas ao subtipo** (pedido do usuário, 05/12/2026; acontece em todas as seções). Hoje Resumo, Coleções e Gêneros do cabeçalho mostram os itens da **última biblioteca aberta**, que vem do `topParentId` da URL (`SectionTabs.tsx`, `getHeaderTabs`). Exemplo em Áudios: abrir Músicas e depois Coleções mostra as playlists de música; abrir Podcasts e depois Coleções mostra as coleções dos podcasts. A mesma aba muda de conteúdo conforme o caminho, sem nada na tela que indique isso. **O que o usuário quer:** desacoplar essas abas. O conteúdo vem do subtipo escolhido na barra lateral (Áudios › Músicas: só coleções de música; Áudios › Podcasts: só de podcast), e não do histórico de navegação. Ao implementar, confirmar com o usuário o desenho das abas: só as do subtipo escolhido ou as da seção com o subtipo indicado. Liga com o item anterior (coleções da seção inteira). Testes: **U** em `getHeaderTabs` e **E** abrindo Coleções a partir de cada subtipo.
 - [?] Barra lateral: 240 px, barra de 4 px e fundo Grafite na ativa, subtipos com ícone sem cor. Conferido na captura (240 px, barra amarela, subtipos com ícone); falta medir a barra e a cor.
 - [x] A lista de seções e subtipos do web confere com o catálogo do servidor (`test_catalogo.py`).
 - [x] Editar o subtipo de uma biblioteca que já existe, pela tela: o campo já existia no editor; agora há teste (`test_subtipo_biblioteca.py`).
@@ -175,7 +178,7 @@ Feito: grade com filtros, detalhe completo (prancha 28), etiqueta da edição.
 Testes:
 
 - [~] **E** feitos: edição e classificação, sem elenco, favoritar e marcar como visto, filtros de resolução, largura da galeria. Faltam: com progresso, com mais de uma versão, sem fundo.
-- [ ] **U** falha do `PlaybackInfo` na ficha do arquivo.
+- [x] **U** falha do `PlaybackInfo` na ficha do arquivo (05/12/2026, `fetchPlaybackKind` em `detailFooter.ts`): o servidor falhar, não responder ou não trazer a versão só deixa a linha de reprodução escondida.
 - [~] **V** grade e detalhe têm referências próprias; falta compará-las com as pranchas 09 e 28.
 
 ### D04 · Séries e episódios
@@ -299,7 +302,7 @@ Testes:
 
 ### D12 · Falado: podcasts e audiolivros
 
-Pranchas 40 a 44 aprovadas (14/11/2026). **Dados:** o padrão de podcasts foi aplicado no acervo em 15/11/2026 (NerdCast, 53 episódios); falta o leitor no servidor (S08). Audiolivros seguem sem acervo (P22).
+Pranchas 40 a 44 aprovadas (14/11/2026). **Dados:** o padrão de podcasts foi aplicado no acervo em 15/11/2026 (NerdCast, 53 episódios); o leitor no servidor foi feito em 20/11/2026 (S08). Audiolivros seguem sem acervo (P22).
 
 - [x] **Galeria e página do programa** (15/11/2026, `components/croma/program/`, `ItemsView`, `list.js`): os programas são capas quadradas com `3 episódios · 3 novos`; a pasta de uma biblioteca do subtipo Podcasts abre a **página do programa** (capa na moldura, kicker `PODCAST · ÁUDIOS`, nome, "Ouvir o mais novo") com os episódios do mais novo ao mais antigo (data `12 NOV 2026`, duração `48 MIN`, estado novo / em andamento com barra e "faltam 12 min" / ouvido com ✓ e título em Cinza médio) e "Mostrar episódios antigos" depois de 20. O botão "Seguir" da prancha **não foi feito**: depende do feed por assinatura (Etapa 4). O autor e a descrição vêm dos metadados da pasta (hoje o `program.json` ainda não é lido: P21).
 - [x] **Player falado** (15/11/2026, `components/croma/spoken/`, sobre o "Tocando agora", só nos itens `AudioBook`): sem analisador; pulos `−30 s −15 s +15 s +30 s`; velocidade de 0,8× a 2× em passos de 0,1 (menu) com o tempo que falta já corrigido (`1,5× · faltam 32 min`); temporizador (fim do capítulo, 15, 30, 60 min, desligado) com o chip `DORMIR EM 14:20`; capítulos (menu e marcas na linha do tempo); linha `EPISÓDIO 1 DE 3 · PROGRAMA`. Falta o mini player com a velocidade ao lado da pausa e as "notas do episódio" quando não há capítulos.
@@ -312,7 +315,7 @@ Testes:
 
 ### D13 · Leitura
 
-Pranchas 45 e 46 (leitor de HQ e mangá) aprovadas em 14/11/2026. **Dados:** o padrão de livros foi aplicado no acervo em 15/11/2026 (23 livros, com série no `book.json`); falta o leitor no servidor (S08). HQs e mangás seguem como proposta (P24, P25); a interface usa mídia de teste.
+Pranchas 45 e 46 (leitor de HQ e mangá) aprovadas em 14/11/2026. **Dados:** o padrão de livros foi aplicado no acervo em 15/11/2026 (23 livros, com série no `book.json`); o leitor no servidor foi feito em 20/11/2026 (S08). HQs e mangás seguem como proposta (P24, P25); a interface usa mídia de teste.
 
 - [~] **Resumo de Leitura** (15/11/2026, prancha 48): "Continuar lendo" (livros, HQs e mangás em andamento) e "Adicionados recentemente" de cada biblioteca (`summary.ts`, `getReadingRows`). Falta: o texto `VOL. 3 · P. 45 DE 180` nos cartões e as grades agrupadas por série nas abas (dependem de a obra trazer série e número: P23 a P25).
 - [ ] Leitor de EPUB e de PDF (prancha 27): temas Escuro e Papel, coluna de 1040 px, progresso azul com página e tempo restante.
