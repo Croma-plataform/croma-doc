@@ -1,9 +1,9 @@
-# Varredura do padrão Baú (especificação, 08/11/2026)
+# Varredura do padrão Baú
 
 O acervo do usuário já é organizado num padrão próprio, o **Baú**, documentado no repositório **DL_HERMES** (`~/Documentos/Projetos/Codes/DL_HERMES`). Cada item guarda os seus dados ao lado do arquivo de mídia: `metadata/metadata.json`, `metadata/images/` e `metadata/subs/`. O Croma lê esse padrão direto, sem depender da identificação pela internet.
 
 - **Fonte da verdade:** o padrão é definido no DL_HERMES. Este documento só diz como o servidor lê o padrão. Se os dois divergirem, vale o DL_HERMES, e o leitor precisa ser corrigido.
-- **Situação:** **Filmes** (`docs/bibliotecas/filmes.md`) e **Séries** (`docs/bibliotecas/series.md`), ambos no `schema_version` 2, estão implementados. **Músicas** (`docs/bibliotecas/musicas.md`, `schema_version` 2) também está implementado (12/11/2026), assim como **Podcasts** e **Livros** (20/11/2026). Vídeos e Galeria ficam fora do Croma (decisão do usuário, 09/11/2026): por privacidade, terão uma aplicação dedicada.
+- **Situação:** implementados **Filmes** e **Séries** (08/11/2026), **Músicas** (12/11/2026), **Podcasts**, **Livros** e **Documentários** (20/11/2026), todos no `schema_version` 2 dos documentos de `docs/bibliotecas/` do DL_HERMES. Audiolivros, HQs e Mangás ainda são propostas no DL_HERMES (sem acervo). Vídeos e Galeria ficam fora do Croma (decisão do usuário, 09/11/2026): por privacidade, terão uma aplicação dedicada.
 - **O servidor só lê:** nada é gravado nas pastas do acervo. Quem escreve nelas são os scripts e pipelines do Baú.
 
 ## Filmes
@@ -60,7 +60,7 @@ Formato em `docs/bibliotecas/musicas.md` do DL_HERMES. A biblioteca aponta para 
 
 - **Faixa** (`BauAudioProvider`, `ILocalMetadataProvider<Audio>`): acha a entrada de `tracks[]` cujo `file` é o nome do MP3. Preenche título, artista, álbum, ano (texto ou número) e o UUID da faixa (`ProviderIds.Bau`). MP3 que não está na lista segue as tags do próprio arquivo. O Jellyfin **une** os artistas da tag com os do arquivo; no acervo os dois coincidem (o `tags.py` grava a tag a partir do JSON).
 - **Capa da faixa** (`BauImageProvider`): `metadata/covers/<id>.jpg` (ou `.png`, `.webp`) vira a imagem principal.
-- **Coleção** (`BauCollectionsPostScanTask`): cada `playlist.json` vira uma coleção (BoxSet) travada, achada pelo `uuid`, com título, descrição, o `type` como tag (`playlist`, `soundtrack`, `artist`), a capa `metadata/cover.<ext>` e as faixas na ordem do arquivo; as regras são as de filmes e séries (item posto à mão sai na varredura, arquivo que some não apaga a coleção). Música usa BoxSet e não Playlist do Jellyfin porque a playlist tem dono (usuário), e o dono das coleções é a decisão em aberto do S04.
+- **Coleção** (`BauCollectionsPostScanTask`): cada `playlist.json` vira uma coleção (BoxSet) travada, achada pelo `uuid`, com título, descrição, o `type` como tag (`playlist`, `soundtrack`, `artist`), a capa `metadata/cover.<ext>` e as faixas na ordem do arquivo; as regras são as de filmes e séries (item posto à mão sai na varredura, arquivo que some não apaga a coleção). Música usa BoxSet e não Playlist do Jellyfin porque a playlist pertence a um usuário; a coleção pertence à biblioteca (S04, `specs/colecoes.md`).
 - **Artista e álbum:** o Jellyfin os cria das tags das faixas, como sempre; não há leitor próprio, porque o Baú não tem arquivo de artista nem de álbum.
 - **Testes:** `BauMusicTests` (unidade) e `ferramentas/e2e_servidor/test_bau.py` (varredura de uma pasta de mentira, coleção, capa, `_management` ignorada e pasta da mídia intacta). Conferido também com uma cópia da coleção `avicii` do acervo real (8 faixas, capas e coleção lidas).
 
@@ -74,6 +74,10 @@ Formatos em `docs/bibliotecas/podcasts.md` e `livros.md` do DL_HERMES (aplicados
 - **Imagens** (`BauImageProvider`): capa do episódio em `metadata/covers/<id>.*` (como a faixa de música), do programa e do livro em `metadata/cover.*`.
 - **Coleções** (`BauCollectionsPostScanTask`): nas bibliotecas `books`, lidas de `collections/` dentro da biblioteca, com episódios e livros como itens. A pasta `collections/` não vira item da biblioteca (`BauCollectionsIgnoreRule`, no `Emby.Server.Implementations`), senão apareceria como um programa ou uma estante vazia.
 - **Testes:** `BauPodcastAndBookTests` (unidade) e `ferramentas/e2e_servidor/test_bau.py` (pastas de mentira com os nomes do acervo real, coleções, capas, `collections/` fora da biblioteca e a pasta intacta depois de varrer).
+
+## Documentários (20/11/2026)
+
+Formato em `docs/bibliotecas/documentarios.md` do DL_HERMES. Uma biblioteca só, hoje do tipo `movies`, lida pelo `BauMovieProvider` como os filmes. Diferença: os `themes` viram os **gêneros** do item, na ordem do arquivo e com os nomes da lista fechada (`ciencia` → Ciência), e as `tags` ficam todas como tags (decisões do usuário, 20/11/2026; testes em `BauMovieProviderTests`). Quando chegar a primeira série documental (`series/`), o leitor precisa ler as duas pastas na mesma biblioteca.
 
 ## Coleções
 

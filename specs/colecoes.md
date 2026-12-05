@@ -1,6 +1,8 @@
-# Coleções por biblioteca (especificação, 05/11/2026)
+# Coleções por biblioteca
 
-No Jellyfin, as coleções são globais: moram na biblioteca virtual "Coleções". No Croma, cada coleção pertence a uma biblioteca.
+No Jellyfin, as coleções são globais: moram na biblioteca virtual "Coleções". No Croma, cada coleção pertence a uma biblioteca. Especificado em 05/11/2026 e implementado no S04 (servidor) e no D10 (web), em 12 a 14/11/2026.
+
+**Em aberto:** as coleções da seção inteira (hoje a aba Coleções mostra as da biblioteca aberta) e as abas de apoio presas ao subtipo escolhido na barra lateral (pedido do usuário, 05/12/2026; `PLANO.md`, D01).
 
 - **Posse (decidido em 12/11/2026, S04):** cada coleção tem uma biblioteca dona, gravada num **campo do próprio `BoxSet`** no servidor (`OwnerLibraryId`, no JSON do item, sem migração do banco), e não numa tag reservada. O campo aparece no DTO (`OwnerLibraryId`) e em `POST /Collections?ownerLibraryId=`. A coleção é criada dentro da biblioteca e só aparece nela. O servidor recusa (400) item de outra biblioteca em coleção com dono; coleção sem dono (de antes) aceita qualquer item. As coleções do Baú (filmes, séries e músicas) recebem o dono na varredura, inclusive as já existentes.
 - **Só itens da própria biblioteca:** uma coleção de Filmes não aceita séries. "Adicionar à coleção" lista só as coleções da biblioteca do item.

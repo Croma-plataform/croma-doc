@@ -1,6 +1,6 @@
 # Guia de instalação e uso do Croma
 
-Para uso pessoal. Versão 12.4 (servidor e interface andam juntos). Escrito em 12/11/2026 para o desktop; TV e celular entram quando existirem.
+Para uso pessoal. Versão 12.4 (servidor e interface andam juntos). Escrito em 12/11/2026 para o desktop e revisto em 05/12/2026. A interface web também funciona no celular; a TV e o app de celular (em Dart) entram quando existirem.
 
 ## 1. O que você precisa
 
@@ -18,8 +18,8 @@ Clonar tudo: `CROMA.md`, seção "Clonar os repositórios".
 2. Compile o servidor: `dotnet publish` do `croma-servidor` para a pasta `compilado/` (detalhes em `croma-servidor/croma/README.md`).
 3. Gere a interface: `cd croma-web && npm ci && npm run build:production`.
 4. Coloque o `jellyfin-ffmpeg` em `croma-servidor/ffmpeg/` (ou passe `--ffmpeg /usr/bin/ffmpeg`).
-5. Suba: `croma-servidor/croma/scripts/iniciar-servidor.sh` (Linux) ou `iniciar-servidor.ps1` (Windows). Os dados ficam em `croma-servidor/dados/`.
-6. Abra `http://localhost:8096`, faça o assistente inicial e crie as bibliotecas (cada uma tem um **tipo** e um **Conteúdo**: Filmes, Séries, Documentários, Músicas, Podcasts, Audiolivros, Livros, HQs, Mangás, Fotos).
+5. Suba: no Linux, como serviço que sobe com o computador (`croma-servidor/croma/scripts/instalar-servico.sh`; `CROMA.md`, "Servidor local") ou à mão com `iniciar-servidor.sh`; no Windows, `iniciar-servidor.ps1`. Os dados ficam em `croma-servidor/dados/`.
+6. Abra `http://localhost:8096`, faça o assistente inicial e crie as bibliotecas: escolha a **seção** e depois o **tipo** (Filmes, Séries, Documentários, Músicas, Podcasts, Audiolivros, Livros, HQs, Mangás, Fotos). Fora de casa, o acesso é pelo Tailscale (`CROMA.md`, "Acesso pelo Tailscale").
 
 **Acervo:** monte o disco só leitura durante o desenvolvimento e não use "Substituir as imagens existentes" (`specs/varredura-bau.md`).
 

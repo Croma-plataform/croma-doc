@@ -1,5 +1,7 @@
 # Pranchas a desenhar (módulo I01 e I02)
 
+> **Legado (05/12/2026).** Estas descrições serviram para desenhar as pranchas 40 a 53, aprovadas pelo usuário em 14/11/2026 e já implementadas em boa parte (`PLANO.md`, I01). As imagens aprovadas ficam em `croma-identidade/v0.1-barras/imagens/`; este texto fica só como referência dos detalhes.
+
 Descrição visual das telas que ainda não têm prancha. Cada uma diz onde a tela aparece, o que ela mostra, as medidas e os textos de exemplo. Depois de aprovadas, viram imagens em `croma-identidade/v0.1-barras/imagens/` e destravam o D12, o D13 e os acabamentos do D06 e do D01.
 
 Regras que valem para todas (manual v0.1): cantos vivos; fundo Sinal `#0B0B0C` com cartões Grafite `#17181A`; títulos em Archivo Expandida 800; interface em Archivo; dados, tempos e rótulos em IBM Plex Mono em caixa alta; foco sempre Fósforo (moldura de 4 px no desktop, 8 px na TV); quadrado de 16 px na cor da seção ao lado de cada título de seção; textos em português do Brasil, caixa de frase, sem ponto final em botões e rótulos, números exatos ("faltam 3 h 12 min"). Tamanho de prancha: 1920 × 1080 (TV e player) e 1600 × 1000 (desktop), como as existentes.

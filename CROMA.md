@@ -1,6 +1,6 @@
 # Croma — documentação
 
-Versão pessoal do Jellyfin com identidade visual própria. Foco inicial: **Desktop** e **TV Samsung QN90B (Tizen 6.5)**.
+Versão pessoal do Jellyfin com identidade visual própria. Plataformas: **desktop** e **TV Samsung QN90B (Tizen 6.5)**; o web já é usado também no celular, e o app de celular será nativo em Dart, depois do web completo (`PLANO.md`, "Rumo"). Este arquivo é o mapa técnico: repositórios, servidor em uso, ferramentas e onde mexer no código.
 
 ## Repositórios
 
@@ -13,7 +13,7 @@ O projeto é dividido em repositórios próprios, todos na organização [`Croma
 | `croma-web/` | https://github.com/Croma-plataform/croma-web | Interface web compartilhada (fork do jellyfin-web) | `croma` |
 | `croma-desktop/` | https://github.com/Croma-plataform/croma-desktop | App desktop (fork do jellyfin-desktop) | `croma` |
 | `croma-tizen/` | https://github.com/Croma-plataform/croma-tizen | App da TV Samsung (fork do jellyfin-tizen) | `croma` |
-| `croma-android/` | https://github.com/Croma-plataform/croma-android | App Android (fork do jellyfin-android); criado, ainda não implementado | `croma` |
+| `croma-android/` | https://github.com/Croma-plataform/croma-android | Fork do jellyfin-android, sem mudanças; o destino dele está em conversa (app em Dart, `PLANO.md`, Etapa 3) | `croma` |
 | `croma-v1/` | https://github.com/Croma-plataform/croma-v1 | Croma v1, arquivado (referência para as tags) | `main` |
 | `croma-org/` | https://github.com/Croma-plataform/.github (público) | Página de perfil da organização (`profile/README.md`) | `main` |
 
@@ -68,7 +68,14 @@ O passo a passo (compilar o servidor com o .NET SDK 10, ou usar o binário ofici
 - **Dados:** os mesmos de sempre, em `croma-servidor/dados/` (não mova a pasta).
 - **Comandos:** `systemctl --user status croma`, `systemctl --user restart croma`, `systemctl --user stop croma`, `journalctl --user -u croma -f`.
 - **Discos do acervo:** antes de subir, o serviço espera até 2 minutos pelo `Black_hole` e pelo `Cosmos` (montados pelo `fstab` com `nofail`).
-- **Desenvolvimento:** o `iniciar-servidor.sh` usa a mesma porta 8096; pare o serviço antes de usá-lo. O servidor de teste (8097) e o descartável (8098) rodam ao lado do serviço sem conflito.
+- **Só a interface nova:** basta trocar `~/.local/share/croma/web` pelo `croma-web/dist` (guarde a anterior em `web.anterior`); o servidor lê o `dist/` do disco.
+- **Desenvolvimento:** o `iniciar-servidor.sh` usa a mesma porta 8096; pare o serviço antes de usá-lo. Prefira o servidor de teste (8097); ele e o descartável (8098) rodam ao lado do serviço sem conflito.
+- **Conta `teste`** (`teste` / `123`, sem administrador, só a biblioteca Filmes) foi criada no servidor real para conferências; em 21/11/2026 ela não entrava mais. O agente não usa a conta de administrador do usuário.
+- **Atualizar metadados não roda as tarefas pós-varredura** (coleções do Baú): para isso, escaneie a biblioteca.
+
+### Máquina CintraMan (Windows)
+
+Roda o binário oficial v12.4 (assistente inicial não concluído) e a pasta ainda tem o layout antigo (`repos/`, `servidor/`, `identidade/`). Para migrar: `git pull` no hub; mover `repos/croma-*` para a raiz do hub, com o `origin` em `https://github.com/Croma-plataform/<repo>.git` (o hub também muda de `origin`); renomear a pasta para `Croma-plataform`; mover `servidor/jellyfin` e `servidor/dados` para dentro do `croma-servidor`; apagar `repos/`, `servidor/` e `patches/`. No `croma-servidor`: `git config core.longpaths true`, `git fetch`, `git switch croma`. O script é `croma/scripts/iniciar-servidor.ps1` (com o binário oficial: `-Servidor jellyfin`). Compilar o fork lá é o S06 do plano.
 
 ### Acesso pelo Tailscale
 
@@ -101,7 +108,7 @@ croma-identidade  ← fonte da verdade da marca (manual, logos, ícones)
 croma-web (fork do jellyfin-web)  ← a identidade aplicada na interface mora aqui
    ├─ build → croma-servidor serve via --webdir → croma-desktop (carrega a UI do servidor) + navegador
    ├─ build → croma-tizen empacota o dist/ → .wgt na TV
-   └─ (futuro) croma-android carrega a UI do servidor numa WebView
+   └─ (futuro) app de celular nativo em Dart, seguindo o web (o fork croma-android está em conversa)
 ```
 
 ## Mapa do croma-web (onde mexer)
@@ -123,7 +130,7 @@ croma-web (fork do jellyfin-web)  ← a identidade aplicada na interface mora aq
 - **Fita de episódios (série):** `src/components/croma/episodeStrip/` (modelo, HTML e estilo, com testes); chamada por `renderEpisodeStrip` no detalhe (`apps/legacy/controllers/itemDetails/index.js`), que também põe o kicker (`.detailKicker`, em `themes/croma/theme.scss`). "Novo" é o episódio adicionado depois da última vez que o usuário assistiu à série. Cores das seções em variáveis `--croma-audiovisual` etc. (`theme.scss`)
 - **Cabeçalho do detalhe (prancha 28):** `src/components/croma/itemDetail/` (`detailHeader.ts` com o kicker do filme e o progresso "parou em · faltam", com testes; `itemDetail.scss`). O controller põe a classe `cromaDetail` na página dos itens do Audiovisual (filme, série, temporada, episódio, vídeo) e o estilo vale só nela: informações em cima e botões embaixo, "Assistir" em Fósforo, "Do início" e "Trailer" em Grafite (rótulos `.detailButton-label` no `index.html`), as outras ações em quadrados Grafite e o pôster flutuando com `margin-right: -25vw` (como o Jellyfin já faz na TV), senão o bloco de informações encolhe. A sinopse tem uma segunda cópia (`.detailOverview`) no bloco de informações, preenchida pelo mesmo `renderOverview`; o CSS mostra uma ou outra. O progresso é desenhado em `renderResumeProgress`, chamado por `reloadPlayButtons` (atualiza quando os dados do usuário mudam)
 - **Faixa de baixo do filme (prancha 28):** `src/components/croma/itemDetail/detailFooter.ts` (ficha técnica, arquivo e modo de reprodução, com testes) e o bloco `.detailFooter` no topo do `detailPageSecondaryContainer` (`index.html`). No controller, `renderDetailFooter` (chamado em `reloadFromItem`; põe a classe `cromaFooter`, que esconde a lista de diretor e estúdios do Jellyfin), `renderFileSheet` (versão selecionada; o "● Reprodução direta neste aparelho" vem do `playbackManager.getPlaybackMediaSources`, o PlaybackInfo com o perfil do aparelho, que não toca nem converte nada) e `renderSimilarInLibrary` (4 pôsteres pelo `cardBuilder`, no lugar do "Mais como este"). Só filmes, por enquanto (`hasDetailFooter`). A classe `cromaFooter` também esconde os campos de Vídeo, Áudio e Legendas (eles continuam na página, porque o Assistir lê os valores; a versão continua visível). Na TV, `onMainButtonsCommand` (via `inputManager.on`) leva o ↓ dos botões aos Parecidos; sem isso a navegação espacial pula para o Elenco. O Chromium do Playwright não tem H.264, então nas capturas aparece "Vídeo convertido pelo servidor"
-- **Player (pranchas 11 e 12):** `src/components/croma/videoOsd/` (`videoOsd.ts` com o kicker, os tempos, o capítulo e os chips, com testes; `videoOsd.scss`). No controller `apps/legacy/controllers/playback/video/index.js`: `renderCromaOsdHeading` (põe a classe `cromaOsd` na página para filme, episódio e vídeo, e `cromaOsdHeader` no cabeçalho, que esconde o relógio da TV), `renderCromaOsdChips` (chamado em `updatePlayerStateInternal`) e `renderCromaOsdTimes` (no fim de `updateTimeDisplay`); o título sai do cabeçalho (evento `VIDEO_TITLE_CHANGE` vazio). O bloco de cima (`.cromaOsdTop`) fica dentro do `.videoOsdBottom` com `position: fixed`, para aparecer e sumir junto. A linha do tempo em espectro é só CSS: o gradiente no trilho e a sombra de 100vw do trecho assistido (`.mdl-slider-background-lower`), recortada pelo trilho, cobre o resto com Sinal a 78%. O balão da busca mostra "tempo · Capítulo N", sem miniatura (trickplay não é gerado: pode gravar no acervo). Para testar: `ferramentas` não tem script do player; o Chromium do Playwright toca convertendo (sem H.264). **Carregando (prancha 38):** os eventos `waiting` e `playing` do player (`onCromaWaiting`, que mostra a tela depois de 300 ms, e `onCromaPlaying`); `fetchCromaTranscoding` pede ao servidor a sessão deste aparelho (`TranscodingInfo`, no máximo a cada 10 s) para os chips "2160p → 1080p" e "DTS-HD MA → AAC 5.1" e para o motivo da conversão (`getTranscodeReasonText`). Sem porcentagem: o `CompletionPercentage` do servidor é até onde ele converteu no arquivo, não o progresso da espera. O trecho já carregado é o `.cromaOsdLoaded` (o espectro inteiro recortado com `clip-path` entre a posição e o fim do trecho carregado, com `brightness(0.5)`), com as variáveis `--cromaOsd-loaded-start` e `--cromaOsd-loaded-end` postas em `renderCromaOsdTimes`. A varredura usa `mask-image`, que o build prefixa (`-webkit-`) para o Chromium 85
+- **Player (pranchas 11 e 12):** `src/components/croma/videoOsd/` (`videoOsd.ts` com o kicker, os tempos, o capítulo e os chips, com testes; `videoOsd.scss`). No controller `apps/legacy/controllers/playback/video/index.js`: `renderCromaOsdHeading` (põe a classe `cromaOsd` na página para filme, episódio e vídeo, e `cromaOsdHeader` no cabeçalho, que esconde o relógio da TV), `renderCromaOsdChips` (chamado em `updatePlayerStateInternal`) e `renderCromaOsdTimes` (no fim de `updateTimeDisplay`); o título sai do cabeçalho (evento `VIDEO_TITLE_CHANGE` vazio). O bloco de cima (`.cromaOsdTop`) fica dentro do `.videoOsdBottom` com `position: fixed`, para aparecer e sumir junto. A linha do tempo em espectro é só CSS: o gradiente no trilho e a sombra de 100vw do trecho assistido (`.mdl-slider-background-lower`), recortada pelo trilho, cobre o resto com Sinal a 78%. O balão da busca mostra "tempo · Capítulo N" e a miniatura do trickplay, gerado só na pasta de dados do servidor (S05). Testes em `ferramentas/e2e/test_player.py`; o Chromium do Playwright toca convertendo (sem H.264). **Carregando (prancha 38):** os eventos `waiting` e `playing` do player (`onCromaWaiting`, que mostra a tela depois de 300 ms, e `onCromaPlaying`); `fetchCromaTranscoding` pede ao servidor a sessão deste aparelho (`TranscodingInfo`, no máximo a cada 10 s) para os chips "2160p → 1080p" e "DTS-HD MA → AAC 5.1" e para o motivo da conversão (`getTranscodeReasonText`). Sem porcentagem: o `CompletionPercentage` do servidor é até onde ele converteu no arquivo, não o progresso da espera. O trecho já carregado é o `.cromaOsdLoaded` (o espectro inteiro recortado com `clip-path` entre a posição e o fim do trecho carregado, com `brightness(0.5)`), com as variáveis `--cromaOsd-loaded-start` e `--cromaOsd-loaded-end` postas em `renderCromaOsdTimes`. A varredura usa `mask-image`, que o build prefixa (`-webkit-`) para o Chromium 85
 - **Painel de legendas e áudio (prancha 36):** `src/components/croma/trackPanel/` (`trackPanel.ts` com as listas, as etiquetas e o estilo da legenda, com testes; `trackPanelDialog.js` abre o painel; `trackPanel.scss`). É um diálogo do `dialogHelper` em tela cheia com fundo transparente: o player ignora as teclas enquanto ele está aberto, o foco fica dentro e Voltar fecha (no desktop, o Esc é tratado no próprio painel). Os botões de legenda e de áudio do OSD abrem o painel quando a página tem `cromaOsd` (`showCromaTrackPanel` no controller do player). O vídeo pausa e volta a tocar ao fechar; a classe `cromaTrackPanelOpen` no `body` esconde o OSD e o cabeçalho e leva a legenda para a parte visível. Tamanho e fundo gravam nas configurações de aparência de legenda do Jellyfin (`textSize`, `dropShadow`, `textBackground`; ficam no aparelho) e a legenda externa é reaplicada para mudar na hora. O atraso só aparece quando o Jellyfin consegue deslocar a legenda atual (legenda externa)
 - **Componentes comuns do Croma (D02 em diante, `src/components/croma/`):** cada pasta tem o modelo em `.ts` (testado ao lado, `.test.ts`) e o estilo:
   - `states/`: carregando em esqueleto (`CardSkeletons`), vazio (`EmptyState`), erro com tentar de novo (`retry.ts`) e "sem sinal" (`NoSignal`, prancha 38);
@@ -167,7 +174,7 @@ Tudo em [`ferramentas/`](ferramentas/). O módulo D00 do plano explica a ideia; 
 ## Mapa do croma-servidor (onde mexer)
 
 - **Subtipo da biblioteca (S01):** `Jellyfin.Data/Enums/LibrarySubtype.cs`, `MediaBrowser.Model/Library/LibrarySubtypeCatalog.cs`, `LibraryOptions.Subtype`, `Jellyfin.Api/Controllers/LibrarySubtypesController.cs` (`GET /Library/Subtypes`) e a validação no `LibraryStructureController`.
-- **Padrão Baú (S02 e S03):** `MediaBrowser.Providers/Bau/` (`BauLayout` acha as pastas, `BauJson` lê os JSON; um provedor por tipo: filme, série, episódio, faixa; `BauImageProvider` lê as imagens; `BauCollectionsPostScanTask` cria e sincroniza as coleções depois de cada varredura, para filmes, séries e músicas). Especificação em `specs/varredura-bau.md`.
+- **Padrão Baú (S02, S03 e S08):** `MediaBrowser.Providers/Bau/` (`BauLayout` acha as pastas, `BauJson` lê os JSON; um provedor por tipo: filme, série, episódio, faixa, episódio de podcast e programa (`BauPodcastProvider`), livro (`BauBookProvider`); `BauImageProvider` lê as imagens; `BauCollectionsPostScanTask` cria e sincroniza as coleções depois de cada varredura; `BauCollectionsIgnoreRule` tira a pasta `collections/` das bibliotecas `books`). Especificação em `specs/varredura-bau.md`.
 - **Coleções com dono (S04):** `BoxSet.OwnerLibraryId` (no JSON do item, sem migração), `BoxSet.UseThumbnails`, `LibraryOptions.CollectionsUseThumbnails`; `CollectionManager` (dono na criação, recusa de item de outra biblioteca, `GetCollectionsOwnedBy`, `GetCollectionsAcceptingItem`, `SetDisplayModeAsync`); `CollectionController` (`GET /Collections`, `POST /Collections/{id}/DisplayMode`); `MediaBrowser.Providers/BoxSets/BoxSetOwnerPostScanTask.cs` dá dono às coleções antigas. Campos novos no DTO: `OwnerLibraryId`, `CollectionUseThumbnails`, `CollectionsUseThumbnails`.
 - **Testes do servidor:** xUnit em `tests/` (`Jellyfin.Providers.Tests/Bau`, `Jellyfin.Model.Tests/Library`) e, de ponta a ponta, `ferramentas/e2e_servidor/` (servidor descartável na porta 8098, sem navegador; usa o binário publicado em `croma-servidor/compilado/`: depois de mudar o C#, `dotnet publish Jellyfin.Server --configuration Release --output compilado`).
 
@@ -178,20 +185,21 @@ Tudo em [`ferramentas/`](ferramentas/). O módulo D00 do plano explica a ideia; 
   `bundle/win/JellyfinDesktop.iss.in` (instalador Windows)
 - **Android:** `app/build.gradle.kts` (`namespace = "org.jellyfin.mobile"`), `app/src/main/res/values/strings_donottranslate.xml` (`app_name`), ícones em `app/src/main/res/mipmap-*`
 
-Nenhuma casca foi alterada ainda: as três seguem com nome, ids e ícones do Jellyfin.
+Só o `croma-desktop` tem mudanças (marca mínima, commit `d057f42`: nome, logotipo e cores na tela de conexão, sem aviso de atualização); falta o ícone. O Tizen e o Android seguem com nome, ids e ícones do Jellyfin.
 
 ## Plano de desenvolvimento
 
-O roteiro fica em [`PLANO.md`](PLANO.md): etapas por plataforma (desktop agora, depois TV e celular) e módulos, cada um com as entregas e os testes que o fecham.
+O roteiro fica em [`PLANO.md`](PLANO.md): o rumo, onde paramos, as etapas por plataforma e os módulos, cada um com os testes que o fecham. Versões antigas e o histórico das sessões ficam em [`legado/`](legado/).
 
 ## Especificações
 
 | Arquivo | Assunto | Situação |
 |---|---|---|
-| [`specs/colecoes.md`](specs/colecoes.md) | Coleções por biblioteca e modo de exibição | Especificado, não implementado |
-| [`specs/tags.md`](specs/tags.md) | Tags e editor de tags vindos do v1 | Avaliado, com decisões em aberto |
-| [`specs/secoes.md`](specs/secoes.md) | Seções Audiovisual, Áudios e Leitura; TV ao vivo fora do escopo | Estrutura e cores decididas (07/11/2026); só a D5 adiada |
-| [`specs/varredura-bau.md`](specs/varredura-bau.md) | Leitura do padrão Baú (acervo do usuário, DL_HERMES): metadados, imagens, legendas e coleções | Filmes e séries implementados (08/11/2026); músicas a fazer |
+| [`specs/secoes.md`](specs/secoes.md) | Seções, subtipos e o modelo no servidor; TV ao vivo fora do escopo | Implementado; só a D5 adiada |
+| [`specs/varredura-bau.md`](specs/varredura-bau.md) | Leitura do padrão Baú (acervo do usuário, DL_HERMES) | Filmes, séries, músicas, podcasts, livros e documentários implementados |
+| [`specs/colecoes.md`](specs/colecoes.md) | Coleções por biblioteca e modo de exibição | Implementado (S04, D10); coleções da seção inteira em aberto |
+| [`specs/tags.md`](specs/tags.md) | Tags e editor de tags vindos do v1 | Implementado (D15) |
+| [`specs/fluxo-de-entrada.md`](specs/fluxo-de-entrada.md) | Entrada da mídia até o acervo, no lugar do DAG `pipe_spotify` | Ideia futura, fora do escopo; decisões iniciais tomadas |
 
 ## Identidade visual
 
