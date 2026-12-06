@@ -4,7 +4,6 @@ Confere os metadados lidos do `metadata.json`, as coleções (`collection.json`)
 pasta da mídia (a regra do acervo intocável)."""
 import hashlib
 import json
-import os
 import shutil
 import subprocess
 import sys
@@ -14,10 +13,10 @@ from pathlib import Path
 import pytest
 
 BASE = Path.home() / '.cache' / 'croma-teste-bau'
-os.environ['CROMA_TESTE_DIR'] = str(BASE)
-os.environ['CROMA_TESTE_PORTA'] = '8098'
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-import servidor_teste as st  # noqa: E402
+import servidor_teste  # noqa: E402
+
+st = servidor_teste.instancia(BASE, 8098)
 
 UUID_A = '019a5f3c-0000-7000-8000-00000000000a'
 UUID_B = '019a5f3c-0000-7000-8000-00000000000b'

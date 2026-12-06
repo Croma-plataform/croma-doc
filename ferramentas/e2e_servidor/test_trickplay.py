@@ -1,7 +1,6 @@
 """S05: as miniaturas da linha do tempo (trickplay) ficam na pasta de dados do servidor, nunca na pasta da mídia.
 
 Mesmo pedindo `SaveTrickplayWithMedia` na biblioteca, o servidor do Croma ignora (a opção é travada em falso)."""
-import os
 import shutil
 import time
 import subprocess
@@ -11,10 +10,10 @@ from pathlib import Path
 import pytest
 
 BASE = Path.home() / '.cache' / 'croma-teste-trickplay'
-os.environ['CROMA_TESTE_DIR'] = str(BASE)
-os.environ['CROMA_TESTE_PORTA'] = '8099'
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-import servidor_teste as st  # noqa: E402
+import servidor_teste  # noqa: E402
+
+st = servidor_teste.instancia(BASE, 8099)
 
 
 def arvore(raiz: Path) -> dict:

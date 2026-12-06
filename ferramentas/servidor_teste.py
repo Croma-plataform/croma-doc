@@ -43,6 +43,28 @@ USUARIOS = ('admin', 'leitor', 'tocador')
 CABECALHO = 'MediaBrowser Client="CromaTeste", Device="teste", DeviceId="croma-teste", Version="1.0"'
 
 
+def instancia(base: Path, porta: int):
+    """Uma cópia própria deste módulo com outra pasta e outra porta, para um teste que sobe um servidor descartável.
+
+    As variáveis do módulo (pasta, porta, URL) são lidas uma vez, na importação. Dois testes que mudassem o ambiente
+    e importassem o módulo no mesmo processo do pytest falariam com o mesmo servidor (o segundo recebia 401)."""
+    import importlib.util
+    nomes = ('CROMA_TESTE_DIR', 'CROMA_TESTE_PORTA')
+    antes = {nome: os.environ.get(nome) for nome in nomes}
+    os.environ.update(CROMA_TESTE_DIR=str(base), CROMA_TESTE_PORTA=str(porta))
+    try:
+        spec = importlib.util.spec_from_file_location(f'servidor_teste_{porta}', __file__)
+        modulo = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(modulo)
+    finally:
+        for nome, valor in antes.items():
+            if valor is None:
+                os.environ.pop(nome, None)
+            else:
+                os.environ[nome] = valor
+    return modulo
+
+
 class Erro(SystemExit):
     pass
 
