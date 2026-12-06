@@ -45,9 +45,14 @@ def test_trocar_o_subtipo_muda_a_secao_e_a_aba_na_interface(pagina, ir):
         ir('home')
         pagina.locator('.MuiDrawer-root a', has_text='Leitura').first.click()
         pagina.wait_for_timeout(1500)
-        # duas bibliotecas de HQs: as abas se distinguem pelo nome da biblioteca
+        # a contagem do cabeçalho não tem mais mangás (eles contam como HQs)
+        rotulo = pagina.locator('[data-testid="section-label"]').inner_text().upper()
+        assert 'HQS' in rotulo and 'MANGÁS' not in rotulo, rotulo
+        # duas bibliotecas de HQs: a aba da grade leva o nome da biblioteca
+        pagina.locator('.MuiDrawer-root a', has_text='Mangás').first.click()
+        pagina.wait_for_timeout(1500)
         abas = [t.strip() for t in pagina.locator('.MuiTabs-root [role="tab"]').all_inner_texts()]
-        assert 'Mangás' in abas and 'HQs' in abas
+        assert abas == ['Resumo', 'Mangás', 'Coleções', 'Gêneros'], abas
     finally:
         abrir_editor(pagina, ir, 'Mangás', 'Comics')
         pagina.locator('#selectLibrarySubtype').select_option(value='Manga')

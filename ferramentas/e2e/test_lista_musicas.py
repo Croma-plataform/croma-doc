@@ -2,7 +2,8 @@
 
 - Numa coleção, as músicas são uma lista (capa pequena, título, duração) e tocar uma continua nas seguintes.
 - A página da música mostra só a capa quadrada, sem imagem de fundo.
-- No celular (390 px, layout móvel) o detalhe empilha pôster, título e botões; as abas rolam; sem índice alfabético.
+- No celular (390 px, layout móvel) o detalhe empilha pôster, título e botões; as abas rolam; sem índice alfabético;
+  no "Tocando agora" os comandos ficam numa faixa presa embaixo (05/12/2026).
 """
 import re
 from urllib.parse import quote
@@ -150,7 +151,7 @@ def test_celular_lista_de_musicas_mostra_titulo_e_duracao(celular, mixtape):
 
 @pytest.mark.usuario('tocador')
 def test_celular_tocando_agora_cabe_na_tela(celular, item):
-    """O player da música no celular: uma coluna (capa, título, analisador, linha do tempo e botões), nada para fora."""
+    """O player da música no celular: uma coluna (capa, título, analisador; a linha do tempo e os botões na faixa de baixo), nada para fora."""
     pg = celular
     pg.ir(f'details?id={item("MusicAlbum", "Album Um")}')
     pg.locator('#itemDetailPage:not(.hide) .btnPlay').first.click()
@@ -167,6 +168,55 @@ def test_celular_tocando_agora_cabe_na_tela(celular, item):
     assert analisador['width'] > 250 and linha['width'] > 100
     for caixa in (capa, titulo, analisador, linha, tocar):
         assert caixa['x'] >= 0 and caixa['x'] + caixa['width'] <= CELULAR['width'] + 0.5
+    _sem_rolagem_lateral(pg)
+
+
+@pytest.mark.usuario('tocador')
+def test_celular_tocando_agora_comandos_presos_embaixo(celular, item):
+    """Pedido de 05/12/2026 (referência: o player do Spotify): capa menor, analisador mais baixo e uma faixa presa
+    embaixo com a linha do tempo, os cinco comandos espaçados e, por último, a fila e o menu; o resto rola por trás."""
+    pg = celular
+    pg.ir(f'details?id={item("MusicAlbum", "Album Um")}')
+    pg.locator('#itemDetailPage:not(.hide) .btnPlay').first.click()
+    pg.wait_for_selector('.nowPlayingBar:not(.hide)', timeout=20000)
+    pg.ir('queue', 2500)
+    tela = pg.locator('.nowPlayingPage:not(.hide)')
+    altura = CELULAR['height']
+
+    capa = tela.locator('.nowPlayingPageImageContainer').bounding_box()
+    assert capa['width'] <= CELULAR['width'] * 0.7
+    assert abs(capa['x'] + capa['width'] / 2 - CELULAR['width'] / 2) < 2      # centralizada
+    assert tela.locator('.cromaAnalyzer').bounding_box()['height'] <= 60
+
+    def caixas():
+        botoes = [b.bounding_box() for b in tela.locator('.nowPlayingInfoButtons button:visible').all()]
+        return (tela.locator('.nowPlayingInfoControls > .sliderContainer').bounding_box(), botoes,
+                [b.bounding_box() for b in tela.locator('.playlistSectionButton button:visible').all()])
+
+    linha, botoes, barra = caixas()
+    assert len(botoes) == 5
+    # tudo na tela, nesta ordem de cima para baixo, sem sobreposição
+    assert linha['y'] + linha['height'] <= min(b['y'] for b in botoes)
+    assert max(b['y'] + b['height'] for b in botoes) <= min(b['y'] for b in barra)
+    assert max(b['y'] + b['height'] for b in barra) <= altura + 0.5
+    # alvos de toque de 48 px e espaço entre os botões
+    assert all(b['width'] >= 48 and b['height'] >= 48 for b in botoes + barra)
+    for esquerda, direita in zip(botoes, botoes[1:]):
+        assert direita['x'] - (esquerda['x'] + esquerda['width']) >= 8
+
+    # rolar não move a faixa
+    pg.evaluate('document.body.style.minHeight = "3000px"')
+    pg.mouse.wheel(0, 800)
+    pg.wait_for_timeout(600)
+    linha2, botoes2, _ = caixas()
+    assert abs(linha2['y'] - linha['y']) < 1 and abs(botoes2[2]['y'] - botoes[2]['y']) < 1
+
+    # a fila aberta não cobre a faixa
+    tela.locator('.btnTogglePlaylist').click()
+    fila = tela.locator('.playlist')
+    fila.wait_for()
+    assert fila.bounding_box()['y'] + fila.bounding_box()['height'] <= linha['y']
+    tela.locator('.btnPlayPause').click(trial=True)      # continua clicável com a fila aberta
     _sem_rolagem_lateral(pg)
 
 

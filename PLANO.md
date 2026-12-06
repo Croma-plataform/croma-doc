@@ -12,12 +12,20 @@ Marcas: `[x]` feito, `[~]` em parte, `[ ]` a fazer, `[?]` a conferir contra o ma
 
 ## Onde paramos (05/12/2026)
 
-- **Último trabalho no código:** 21/11 (listas de músicas em linhas, fila com aleatório, celular com cabeçalho curto e "Tocando agora" em uma coluna; E2E 237 e unidade 534, publicado no serviço) e 05/12 (teste da falha do `PlaybackInfo`, D03). Desde o 05/12 o build do web e o `verificar.sh` não foram rodados (o usuário pediu uma sessão sem uso pesado de memória).
+- **Último trabalho no código (05/12):**
+  - teste da falha do `PlaybackInfo` (D03);
+  - abas presas ao subtipo (D01, opção A);
+  - aba Temas e etiqueta do tema (D05);
+  - levantamento do celular e "Tocando agora" da música no celular (Etapa 3).
+
+  **`verificar.sh` completo passou em 05/12/2026**, depois de duas correções nas ferramentas:
+  - os dois testes de servidor descartável falavam com o mesmo servidor quando rodavam juntos; agora cada um usa `servidor_teste.instancia`;
+  - o `resvg_py` e o `git-filter-repo` faltavam no Python 3.15 (`CROMA.md`, "Ferramentas").
+
+  Resultado: Vitest 546, `dotnet test` sem falhas, E2E 241 e servidor descartável 33. O pico de memória foi de 6,3 GB, no build de produção; para iterar, o build de desenvolvimento gasta ~2,6 GB, mas muda as capturas **V**. O `dist/` tem o build de produção e **ainda não foi publicado no serviço**.
 - **Próximo, no web:**
-  1. abas de apoio presas ao subtipo (D01);
-  2. revisão da experiência no celular (Etapa 3), começando pelo "Tocando agora";
-  3. aba Temas e etiqueta do tema dos documentários (D05);
-  4. D13 com dados reais (grades por série, `VOL. · P.`, leitor de EPUB e PDF).
+  1. revisão da experiência no celular (Etapa 3): o "Tocando agora" da música foi feito; seguem o player falado e os achados do levantamento, na ordem combinada com o usuário;
+  2. D13 com dados reais (grades por série, `VOL. · P.`, leitor de EPUB e PDF).
   Depois, o app (D07 e D20).
 - **Pendente do D11 ao D13:** mini player no layout da prancha (com a velocidade ao lado da pausa no falado), `FLAC 24/96` no álbum, playlists por faixa do espectro (aguarda a regra), leitor de EPUB e PDF, miniaturas e "Próximo volume" no leitor de HQ, `VOL. · P.` nos cartões. Dependem do app (D20): tela de servidor (D16) e brilho, contraste e saturação da aba Imagem (D06).
 - **Depende do usuário:**
@@ -30,7 +38,6 @@ Marcas: `[x]` feito, `[~]` em parte, `[ ]` a fazer, `[?]` a conferir contra o ma
   - `jellyfin-ffmpeg` (opcional).
 - **Decisões do usuário em aberto:**
   - coleções da seção inteira (D01);
-  - desenho das abas de apoio (D01);
   - regra das playlists por faixa do espectro;
   - padrões de HQs e mangás no DL_HERMES (P24, P25);
   - MusicBrainz/TheAudioDB na biblioteca de músicas;
@@ -47,7 +54,7 @@ Marcas: `[x]` feito, `[~]` em parte, `[ ]` a fazer, `[?]` a conferir contra o ma
 |---|---|
 | Identidade v0.1 "Barras" | Oficial. Pranchas 40 a 53 aprovadas (I01); I03 em parte |
 | Servidor (`croma-servidor`) | Fork do Jellyfin v12.4 **em uso** no Linux como serviço (`croma.service`), com as bibliotecas reais e acesso pelo Tailscale. Feitos S01 a S04, S08 e S09; S05 decidido; S06 e S07 a fazer |
-| Interface (`croma-web`) | Usada no computador e no celular. Seções, Audiovisual (filmes, séries, documentários, player), Áudios (músicas e falado), Leitura (Resumo, leitor de HQ e mangá), Fotos, busca, coleções, tags, entrada, ajustes, espera e erro, painel. Faltam: leitor de EPUB e PDF, aba Temas, revisão do celular, conferências com as pranchas (V) |
+| Interface (`croma-web`) | Usada no computador e no celular. Seções, Audiovisual (filmes, séries, documentários com Temas, player), Áudios (músicas e falado), Leitura (Resumo, leitor de HQ e mangá), Fotos, busca, coleções, tags, entrada, ajustes, espera e erro, painel. Faltam: leitor de EPUB e PDF, revisão do celular, conferências com as pranchas (V) |
 | Apps | `croma-desktop` com a marca mínima (compila no Linux; não conferido com janela e servidor); `croma-tizen` e `croma-android` sem mudanças. Nada visto na TV de verdade |
 | Testes | Unidade (Vitest, xUnit), componente, ponta a ponta (Playwright), visuais e de servidor, pelo `ferramentas/verificar.sh` (21/11: 534 de unidade no web, 237 de ponta a ponta). Nada roda sozinho (GitHub Actions desligado) |
 
@@ -109,12 +116,11 @@ Feito (10/11/2026): `verificar.sh` (um comando verifica tudo; `--rapido`), mídi
 
 ### D01 · Seções e navegação
 
-Feito: barra lateral com as seções, cabeçalho com abas e o rótulo `λ 580 nm · 5 FILMES`, Resumo, gêneros da seção inteira com contagem por subtipo, conferência com o catálogo do servidor, subtipo no editor e no cartão da biblioteca. Testes U, C, E e V feitos.
+Feito: barra lateral com as seções, cabeçalho com abas e o rótulo `λ 580 nm · 5 FILMES`, Resumo, gêneros com contagem por subtipo, conferência com o catálogo do servidor, subtipo no editor e no cartão da biblioteca. Testes U, C, E e V feitos.
 
-- [ ] **Abas de apoio presas ao subtipo** (pedido do usuário, 05/12/2026; acontece em todas as seções). Hoje Resumo, Coleções e Gêneros mostram os itens da **última biblioteca aberta**, que vem do `topParentId` da URL (`SectionTabs.tsx`, `getHeaderTabs`). Em Áudios, por exemplo: Músicas e depois Coleções mostra as playlists de música; Podcasts e depois Coleções mostra as coleções dos podcasts. A mesma aba muda de conteúdo conforme o caminho, sem nada na tela que indique isso. **O que o usuário quer:** o conteúdo vem do subtipo escolhido na barra lateral, não do histórico de navegação. Antes de implementar, confirmar o desenho: só as abas do subtipo escolhido, ou as da seção com o subtipo indicado. Testes: **U** em `getHeaderTabs` e **E** abrindo Coleções a partir de cada subtipo.
+- [x] **Abas presas ao subtipo** (pedido do usuário e desenho escolhido por ele, opção A, 05/12/2026). O cabeçalho mostra só as abas do subtipo escolhido na barra lateral: Resumo, a grade do subtipo, Coleções e Gêneros (Temas nos documentários). Os outros subtipos se trocam pela barra lateral. Resumo e Gêneros passaram a ser do subtipo; antes eram da seção inteira. Os documentários de tipos diferentes continuam juntos numa aba. Código: `getSubtypeViews` (`sections.ts`), `getHeaderTabs` e `PageTabContent`. Testes: **U** em `sections.test.ts` e `SectionTabs.test.tsx`; **E** em `test_secoes.py` (as abas seguem o subtipo e Coleções abre a da biblioteca), `test_documentarios.py`, `test_subtipo_biblioteca.py`, `test_falado.py` e `test_leitura.py`; **V** dos cabeçalhos regravadas.
 - [ ] **Coleções da seção inteira.** Depende da decisão do usuário sobre o dono das coleções (`specs/colecoes.md`); liga com o item anterior.
 - [?] Barra lateral: 240 px, barra de 4 px e fundo Grafite na ativa, subtipos com ícone sem cor. Falta medir a barra e a cor.
-- [ ] **U** caso dedicado de `getHeaderTabs` (a função já está exportada).
 
 ### D02 · Componentes comuns
 
@@ -148,7 +154,7 @@ Feito: fita de episódios, kicker, etiqueta `+N`, faixa de baixo do episódio, d
 
 Feito: aba Documentários que junta filmes e séries documentais com a etiqueta FILME ou SÉRIE, novidades no Resumo, testes U e E.
 
-- [ ] **Aba Temas** (no lugar de Gêneros) e **etiqueta do tema** no pôster (prancha 51). Os temas já chegam como gêneros (S08).
+- [x] **Aba Temas** (no lugar de Gêneros) e **etiqueta do tema** ao lado do ano, onde os filmes mostram a edição (05/12/2026). O tema é o primeiro gênero (`getMainTheme`, `utils/editions.ts`), na grade junta e na grade de uma biblioteca de documentários (opção `showThemeLabel` do cartão). Testes: **U** em `editions.test.ts` e `SectionTabs.test.tsx`; **E** em `test_documentarios.py`; **V** `grade-documentarios` regravada. Falta conferir com a prancha 51.
 - [ ] **S** documentários não entram nas visões agrupadas de filmes.
 
 ### D06 · Player de vídeo: complementos
@@ -330,8 +336,22 @@ Já feito no web para o celular (21/11/2026): detalhe empilhado, abas que rolam,
 
 Tudo funciona, mas o celular recebe os controles do desktop só reacomodados: há coisas grandes demais e outras pequenas demais.
 
-- [ ] **Revisão geral:** percorrer todas as telas em 390×844 e medir controles, textos e alvos de toque (48 px) contra a coluna "Mobile" do manual. Cada tela decide o que mostra, o que esconde e em que tamanho. Começar por uma lista do que está grande ou pequeno demais, com capturas, e combinar a ordem com o usuário.
-- [ ] **"Tocando agora" no celular** (referência do usuário: a organização do player do Spotify). Capa no centro, **menor do que hoje**; o fundo com a capa fica como está; embaixo, o analisador de espectro, que **fica, mas mais baixo**; depois a linha do tempo e os controles. O visual segue o manual (cantos vivos, moldura na capa, Fósforo no foco). Ver a prancha 19 antes.
+- [~] **Revisão geral:** percorrer todas as telas em 390×844 e medir controles, textos e alvos de toque (48 px) contra a coluna "Mobile" do manual. Cada tela decide o que mostra, o que esconde e em que tamanho. Falta combinar a ordem das correções com o usuário. **Levantamento de 05/12/2026** (16 telas capturadas com Playwright em 390×844, conta `tocador`, interface de 21/11):
+  - **"Tocando agora" (música):** a capa ocupa ~317 dos 390 px e empurra os controles para baixo da dobra; o analisador tem ~105 px de altura; os ícones de fila e de menu ficam por cima de "A SEGUIR".
+  - **Player falado:** o rótulo de cima diz "MÚSICA · TOCANDO AGORA"; os pulos aparecem duas vezes (ícones de 10/30 s e botões de −30 a +30 com 35 px de altura).
+  - **Página do álbum:** o botão principal "Reproduzir" aparece branco, sem rótulo.
+  - **Alvos de toque abaixo de 48 px:** botões de ícone com 40 px, abas com 40 px e avatar com 40 px.
+  - **Textos:** alguns rótulos têm 10 ou 11 px; a caixa dos títulos de fileira não é uniforme ("Filmes Recentes · Filmes" e "Filmes recentes").
+  - **Capa gerada:** repete o título que já aparece embaixo do cartão.
+  - **Barra de cima:** os ícones de SyncPlay e de transmitir ocupam espaço.
+  - **Sem problema:** nenhuma tela rola para o lado.
+- [~] **"Tocando agora" no celular** (referência do usuário: o player do Spotify; prints dele de 05/12/2026). Feito em 05/12 na música:
+  - capa centralizada em 68% da largura (226 px em 390, antes 317);
+  - analisador com 56 px de altura (antes 96);
+  - **faixa presa embaixo** com três linhas espaçadas (a linha do tempo, os cinco comandos e, por último, a fila e o menu), e o resto da página rola por trás;
+  - a fila aberta fica entre a barra de cima e a faixa.
+
+  Código no fim de `nowPlaying.scss`. Teste **E** `test_celular_tocando_agora_comandos_presos_embaixo` (`test_lista_musicas.py`). Faltam: o mesmo para o **player falado** (com o rótulo "MÚSICA" trocado e os pulos duplicados resolvidos), a **V** de referência do celular e conferir com a prancha 19.
 - [ ] Testes: **E** com o contexto de 390 px (tamanho da capa e altura do analisador, alvos de toque nas telas revisadas) e **V** capturas de referência do celular.
 
 ### Futuro: em conversa (05/12/2026)

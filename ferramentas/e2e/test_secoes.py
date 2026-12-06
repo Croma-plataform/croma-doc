@@ -28,24 +28,29 @@ def test_secao_ativa_abre_os_subtipos(pagina, ir, biblioteca):
     assert 'Músicas' not in gaveta      # os subtipos de Áudios só abrem na seção Áudios
 
 
-def test_abas_do_cabecalho(pagina, ir, biblioteca):
+def test_abas_do_cabecalho_sao_so_as_do_subtipo(pagina, ir, biblioteca):
     filmes = biblioteca('Filmes')
     ir(f'movies?topParentId={filmes["id"]}&collectionType=movies&tab=1')
 
     abas = [t.strip() for t in pagina.locator(TABS).all_inner_texts()]
-    assert abas[0] == 'Resumo'
-    assert abas[-2:] == ['Coleções', 'Gêneros']
-    assert 'Filmes' in abas and 'Séries' in abas
+    # decisão de 05/12/2026: os outros subtipos se trocam pela barra lateral
+    assert abas == ['Resumo', 'Filmes', 'Coleções', 'Gêneros']
     assert pagina.locator(TABS + '[aria-selected="true"]').inner_text().strip() == 'Resumo'
 
 
-def test_aba_de_series_abre_a_grade_de_series(pagina, ir, biblioteca):
-    filmes = biblioteca('Filmes')
+def test_abas_seguem_o_subtipo_escolhido_na_barra_lateral(pagina, ir, biblioteca):
+    filmes, series = biblioteca('Filmes'), biblioteca('Séries')
     ir(f'movies?topParentId={filmes["id"]}&collectionType=movies&tab=1')
 
-    pagina.locator(TABS, has_text='Séries').first.click()
+    pagina.locator('.MuiDrawer-root a', has_text='Séries').first.click()
     pagina.wait_for_url('**/tv?**')
-    assert f'topParentId={biblioteca("Séries")["id"]}' in pagina.url
+    pagina.locator(TABS, has_text='Séries').first.wait_for()
+    abas = [t.strip() for t in pagina.locator(TABS).all_inner_texts()]
+    assert abas == ['Resumo', 'Séries', 'Coleções', 'Gêneros']
+
+    pagina.locator(TABS, has_text='Coleções').click()
+    pagina.wait_for_url(f'**topParentId={series["id"]}**')
+    assert '/tv?' in pagina.url
 
 
 def test_clicar_na_secao_abre_a_primeira_biblioteca(pagina, ir):
@@ -103,18 +108,16 @@ def test_visual_do_cabecalho_de_cada_secao(pagina, ir, biblioteca, conferir, sec
     conferir(f'cabecalho-{secao}', esconder=['.itemsContainer', '.listItem', '.alphaPicker', '.paging'])
 
 
-def test_generos_sao_os_da_secao_inteira_com_contagem_por_subtipo(pagina, ir, biblioteca):
+def test_generos_sao_os_do_subtipo_com_contagem(pagina, ir, biblioteca):
     ir(f'movies?topParentId={biblioteca("Filmes")["id"]}&collectionType=movies&tab=1')
     pagina.locator(TABS, has_text='Gêneros').click()
     pagina.locator('[data-testid="section-genre"]').first.wait_for()
-    pagina.wait_for_function("document.querySelectorAll('[data-testid=section-genre]').length >= 3")
+    pagina.wait_for_function("document.querySelectorAll('[data-testid=section-genre]').length >= 2")
 
     linhas = {}
     for linha in pagina.locator('[data-testid="section-genre"]').all():
         nome = linha.locator('h2').inner_text().strip()
         linhas[nome] = linha.locator('.MuiTypography-caption').inner_text().strip().upper()
 
-    assert set(linhas) == {'Ação', 'Documentário', 'Drama'}
-    # Drama existe em Filmes (2) e em Documentários (filmes) (1): a contagem separa os subtipos
-    assert linhas['Drama'] == '2 FILMES · 1 DOCUMENTÁRIOS'
-    assert linhas['Ação'] == '2 FILMES'
+    # Drama também existe em Documentários (filmes), mas a aba é só de Filmes
+    assert linhas == {'Ação': '2 FILMES', 'Drama': '2 FILMES'}

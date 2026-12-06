@@ -30,8 +30,8 @@ O Croma agrupa as bibliotecas por **forma de consumo**, não por tipo do Jellyfi
 O mesmo esqueleto nas quatro, para a TV ficar previsível no controle:
 
 1. **Cabeçalho:** quadrado na cor da seção, nome e rótulo mono com a contagem (`λ 580 nm · 5 FILMES`).
-2. **Abas:** **Resumo**, uma aba por subtipo e as de apoio (Coleções, Gêneros). Hoje as de apoio mostram a última biblioteca aberta; o usuário pediu que sigam o subtipo escolhido (`PLANO.md`, D01).
-3. **Resumo:** fileiras horizontais, "Continuar" primeiro, depois as novidades de cada subtipo.
+2. **Abas do subtipo escolhido na barra lateral** (decisão do usuário, 05/12/2026): **Resumo**, a grade do subtipo e as de apoio (Coleções, Gêneros; Temas nos documentários). Os outros subtipos se trocam pela barra lateral; duas bibliotecas do mesmo subtipo têm a aba da grade com o nome da biblioteca.
+3. **Resumo:** fileiras horizontais do subtipo, "Continuar" primeiro, depois as novidades. (Até 05/12/2026 eram as da seção inteira.)
 4. **Aba de subtipo:** grade com filtros e ordenação.
 
 - Subtipo sem biblioteca não mostra aba; seção sem biblioteca some do menu.
@@ -62,7 +62,7 @@ O mesmo esqueleto nas quatro, para a TV ficar previsível no controle:
 
 - **Bibliotecas próprias**, marcadas com o subtipo Documentários; os itens aparecem só em Documentários, não em Filmes nem em Séries. (Descartado: o gênero "Documentário" do TMDb, que dependeria dos metadados e repetiria o item.)
 - **Uma biblioteca só** (decisão do usuário, 20/11/2026): `Documentarios/movies/` e `Documentarios/series/` formam uma biblioteca. Hoje só há `movies/`, então ela é do tipo `movies`; quando chegar a primeira série documental, o leitor do Baú precisa ler as duas pastas na mesma biblioteca.
-- **Temas** (`themes` do Baú) viram os **gêneros** do item (decisão do usuário, 20/11/2026), na ordem do arquivo; o primeiro é a etiqueta do pôster. A aba Temas usa os filtros de gênero (a fazer, D05).
+- **Temas** (`themes` do Baú) viram os **gêneros** do item (decisão do usuário, 20/11/2026), na ordem do arquivo. O primeiro é a etiqueta do cartão, ao lado do ano, onde os filmes mostram a edição. A aba **Temas** fica no lugar de Gêneros e junta os temas dos documentários de filmes e de séries.
 
 ## Podcasts (D2)
 

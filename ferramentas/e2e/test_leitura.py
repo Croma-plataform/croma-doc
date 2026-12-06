@@ -36,7 +36,8 @@ def test_resumo_de_leitura_tem_continuar_lendo_e_os_recentes(pagina, ir, bibliot
         await c.ajax({type: 'POST', url: c.getUrl('UserItems/' + id + '/UserData', {userId: c.getCurrentUserId()}),
                       data: JSON.stringify({PlaybackPositionTicks: 20000000}), contentType: 'application/json'});
     }''', item('Book', 'HQ de Teste 2'))
-    ir(f'books?topParentId={biblioteca("Livros")["id"]}&collectionType=books&tab=0')
+    # o Resumo é o do subtipo (decisão de 05/12/2026): a HQ aparece no Resumo de HQs
+    ir(f'books?topParentId={biblioteca("HQs")["id"]}&collectionType=books&tab=0')
     pagina.locator('.MuiTabs-root [role="tab"]', has_text='Resumo').click()
     titulos = pagina.locator('.sectionTitle')
     titulos.filter(has_text='Continuar lendo').wait_for(timeout=15000)

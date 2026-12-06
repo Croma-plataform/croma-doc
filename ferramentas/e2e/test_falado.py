@@ -94,7 +94,8 @@ def test_continuar_ouvindo_mostra_o_que_falta(pagina, ir, biblioteca, item):
         await c.ajax({type: 'POST', url: c.getUrl('UserItems/' + id + '/UserData', {userId: c.getCurrentUserId()}),
                       data: JSON.stringify({PlaybackPositionTicks: 30000000}), contentType: 'application/json'});
     }''', episodio)
-    ir(f'music?topParentId={biblioteca("Músicas")["id"]}&collectionType=music&tab=0')
+    # o Resumo é o do subtipo (decisão de 05/12/2026): o episódio aparece no Resumo de Podcasts
+    ir(f'books?topParentId={biblioteca("Podcasts")["id"]}&collectionType=books&tab=0')
     pagina.locator('.MuiTabs-root [role="tab"]', has_text='Resumo').click()
     titulo = pagina.locator('.sectionTitle', has_text='Continuar ouvindo')
     titulo.wait_for(timeout=15000)
