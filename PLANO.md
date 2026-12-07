@@ -10,19 +10,11 @@ Marcas: `[x]` feito, `[~]` em parte, `[ ]` a fazer, `[?]` a conferir contra o ma
 - **Croma em uso** (20/11/2026): o usuário usa a versão web no computador e no celular antes da etapa da TV. Correções de uso entram quando ele pede.
 - **Web completo primeiro, depois o app de celular em Dart** (05/12/2026): o `croma-web` vira o aplicativo inteiro, **totalmente responsivo no desktop e no celular**, com todas as interfaces e fluxos (muitos ainda não existem) criados, revisados e testados. Só depois vem o **app de celular nativo em Dart**, seguindo o web. A revisão do celular anda junto com o desktop, no web. O que isso muda na TV, no `croma-desktop` e no `croma-android` está em "Futuro: em conversa" (Etapa 3).
 
-## Onde paramos (05/12/2026)
+## Onde paramos (06/12/2026)
 
-- **Último trabalho no código (05/12):**
-  - teste da falha do `PlaybackInfo` (D03);
-  - abas presas ao subtipo (D01, opção A);
-  - aba Temas e etiqueta do tema (D05);
-  - levantamento do celular e "Tocando agora" da música no celular (Etapa 3).
-
-  **`verificar.sh` completo passou em 05/12/2026**, depois de duas correções nas ferramentas:
-  - os dois testes de servidor descartável falavam com o mesmo servidor quando rodavam juntos; agora cada um usa `servidor_teste.instancia`;
-  - o `resvg_py` e o `git-filter-repo` faltavam no Python 3.15 (`CROMA.md`, "Ferramentas").
-
-  Resultado: Vitest 546, `dotnet test` sem falhas, E2E 241 e servidor descartável 33. O pico de memória foi de 6,3 GB, no build de produção; para iterar, o build de desenvolvimento gasta ~2,6 GB, mas muda as capturas **V**. O `dist/` tem o build de produção e **ainda não foi publicado no serviço**.
+- **06/12/2026 (commit e push no fim da sessão):** aba Músicas como lista de faixas, `tracks/` do Baú sem álbuns e artistas falsos, capas no acervo, ajustes de música (play menor, aleatório e repetir, playlist em faixa), link "Músicas" do menu e **rolagem infinita** em todas as listas. Servidor instalado às 19:41 e web publicado às 23:10. `REINDEX IX_Peoples_NameLower` feito no banco real (22:47). Detalhes da sessão em `legado/historico-sessoes.md`. Plano da **gestão das mídias** em `specs/gestao.md`: fica no Painel, estrutura aprovada, só documentado.
+- **Falta no servidor real:** a varredura das bibliotecas (a agendada roda por volta de 01:00, ou "Escanear todas as bibliotecas" no Painel), que apaga os álbuns e artistas falsos.
+- **Próximo, anotado em 06/12:** barra lateral mais enxuta (D01: só o logo no topo, mais estreita, recolher para ícones, seção só expande).
 - **Próximo, no web:**
   1. revisão da experiência no celular (Etapa 3): o "Tocando agora" da música foi feito; seguem o player falado e os achados do levantamento, na ordem combinada com o usuário;
   2. D13 com dados reais (grades por série, `VOL. · P.`, leitor de EPUB e PDF).
@@ -31,7 +23,7 @@ Marcas: `[x]` feito, `[~]` em parte, `[ ]` a fazer, `[?]` a conferir contra o ma
 - **Depende do usuário:**
   - criar a biblioteca Livros no servidor real (a de Podcasts já existe);
   - conferir o acesso pelo 4G (S09);
-  - remontar o disco do acervo só leitura;
+  - remontar o disco do acervo só leitura (com ele só leitura, trocar capas dá erro: remontar para gravação ao editar capas);
   - trocar o avatar da organização no GitHub;
   - atualizar os metadados dos 4 filmes "Estendida" e do *Twin Peaks* ("Procurar por metadados ausentes"; se a tag não aparecer, "Substituir metadados existentes", **nunca as imagens**);
   - liberar a pasta Coleções para a conta `teste`;
@@ -46,6 +38,7 @@ Marcas: `[x]` feito, `[~]` em parte, `[ ]` a fazer, `[?]` a conferir contra o ma
   - tiles da TV (I03);
   - D5, vídeos caseiros e clipes (adiada; `specs/secoes.md`);
   - os pontos de "Futuro: em conversa" (Etapa 3).
+  - gestão das mídias: quando implementar, e os pontos pendentes de `specs/gestao.md` (o mapa, o que reprova, a frequência das conferências pesadas).
 - **Adiado pelo usuário:** migrar o Tailscale para um nome por serviço (`CROMA.md`, "Acesso pelo Tailscale").
 
 ## Onde estamos
@@ -121,12 +114,18 @@ Feito: barra lateral com as seções, cabeçalho com abas e o rótulo `λ 580 nm
 - [x] **Abas presas ao subtipo** (pedido do usuário e desenho escolhido por ele, opção A, 05/12/2026). O cabeçalho mostra só as abas do subtipo escolhido na barra lateral: Resumo, a grade do subtipo, Coleções e Gêneros (Temas nos documentários). Os outros subtipos se trocam pela barra lateral. Resumo e Gêneros passaram a ser do subtipo; antes eram da seção inteira. Os documentários de tipos diferentes continuam juntos numa aba. Código: `getSubtypeViews` (`sections.ts`), `getHeaderTabs` e `PageTabContent`. Testes: **U** em `sections.test.ts` e `SectionTabs.test.tsx`; **E** em `test_secoes.py` (as abas seguem o subtipo e Coleções abre a da biblioteca), `test_documentarios.py`, `test_subtipo_biblioteca.py`, `test_falado.py` e `test_leitura.py`; **V** dos cabeçalhos regravadas.
 - [ ] **Coleções da seção inteira.** Depende da decisão do usuário sobre o dono das coleções (`specs/colecoes.md`); liga com o item anterior.
 - [?] Barra lateral: 240 px, barra de 4 px e fundo Grafite na ativa, subtipos com ícone sem cor. Falta medir a barra e a cor.
+- [ ] **Barra lateral mais enxuta** (pedidos do usuário, 06/12/2026; anotado para depois, nada feito):
+  - **Topo só com o logo:** tirar o nome do servidor e a versão do canto superior esquerdo (`DrawerHeaderLink.tsx`) e deixar só o logotipo do Croma;
+  - **Mais estreita:** sobra espaço em branco na horizontal; reduzir a largura (hoje 240 px), conferindo os textos mais longos ("Documentários (séries)");
+  - **Recolher para só os ícones:** um botão que recolhe a barra e deixa só os ícones (a casa do Início e os ícones de cada seção e subtipo, os do manual), com a escolha guardada entre visitas;
+  - **Seção só expande:** clicar numa seção (Audiovisual, Áudios…) só abre ou fecha os subtipos embaixo dela, sem trocar de tela; a tela muda ao clicar num subtipo (Músicas, Podcasts…). Hoje clicar na seção abre a primeira biblioteca (`SectionLinks.tsx`; o teste `test_clicar_na_secao_abre_a_primeira_biblioteca` muda junto). Com a barra recolhida, decidir como a seção mostra os subtipos (um menu flutuante ao lado, por exemplo).
 
 ### D02 · Componentes comuns
 
 Feito (11 a 13/11/2026): capa gerada (2:3 e 1:1, SVG que escala com o cartão), avisos rápidos (até 3, durações do manual), carregando e cartões-esqueleto, vazio, alternar grade e lista, variáveis de movimento com `prefers-reduced-motion`, e nos cartões o visto, o progresso na cor da seção, a etiqueta `+2` e a moldura de foco. No tema: botões, foco, campos, alternância, abas e título em Névoa nos vistos.
 
 - [~] Cartões: falta o botão de assistir ao passar o mouse.
+- [ ] **Play do cartão menor** (pedido do usuário, 06/12/2026): está no plano dos "Ajustes de 06/12/2026", em D11 (item A).
 - [~] Tema contra o manual: falta conferir na página de mostruário e o seletor de passo; alternância sem o texto "Ligado/Desligado".
 - [~] Vazio: falta passar o ícone e a ação em cada tela. Movimento: falta aplicar nas telas antigas.
 - [~] **C** falta o restante do tema. **E** falta biblioteca vazia. **V** mostruário (`#/mostruario`): falta comparar com a prancha 35 e acrescentar seletor de passo e alternância.
@@ -197,8 +196,79 @@ Feito (13 e 14/11/2026): coleção com dono (S04), aba Coleções por biblioteca
 
 Feito: página do álbum (prancha 17) com a lista de faixas, Resumo de Áudios, galeria e artista (pranchas 20 e 21), Tocando agora (18), analisador de espectro (no navegador), linha do tempo em espectro, capas de playlist geradas, listas de músicas em linhas e fila que continua (21/11/2026).
 
+- [x] **Menu lateral "Músicas" abre a tela errada** (conferido a pedido do usuário, 06/12/2026; **feito e publicado no serviço em 06/12 às 23:10, sem commit**: `getLibraryGridUrl` em `sections.ts`, usada pelo `SectionLinks.tsx`; Vitest e E2E passaram). O link do menu (`SectionLinks.tsx`, `getViewUrl`) abre a biblioteca sem `tab`, e a rota de música cai na aba padrão do Jellyfin: **Álbuns** (índice 0), a grade quadrada que ainda mostra os 53 álbuns falsos até a varredura. A aba "Músicas" do cabeçalho abre a lista de faixas (`tab=5`, via `getGridView`). Por isso o cabeçalho fica sem aba marcada e a tela parece outra. Nas outras bibliotecas, a aba padrão já é a grade do tipo, e a diferença não aparece.
+  - **Leve:** uma função só em `sections.ts` (a URL da grade de uma biblioteca, a mesma que o cabeçalho usa em `getTabUrl`), usada pelos links do menu, tanto o da seção quanto o de cada biblioteca, mais teste Vitest (`SectionLinks.test.tsx` e `sections.test.ts`).
+  - **Pesado:** E2E (clicar em Músicas no menu abre a lista de faixas e marca a aba Músicas), junto da próxima rodada.
+- [x] **Rolagem infinita em todas as listas** (pedido do usuário, 06/12/2026: "tudo que tiver lista, em todas as mídias"; **feito e publicado no serviço em 06/12 às 23:10, sem commit**, resumo no fim deste item). Hoje as grades e listas das bibliotecas buscam `libraryPageSize` itens (100 por padrão) e trocam de página pelas setas da barra (`Pagination.tsx`). Novo comportamento: a lista cresce ao rolar, até o último item, em filmes, séries, episódios, músicas, álbuns, artistas, podcasts, audiolivros, livros, fotos, coleções e playlists. O padrão já existe no código nos Gêneros (`useGenres.ts` com `useInfiniteQuery`, e `GenresItemsContainer.tsx` com um sentinela de `useIntersectionObserver`).
+  - **Leve:**
+    1. `useFetchItems.ts`: a busca das abas (`useGetItemsViewByType`, que serve todas as bibliotecas do web novo) vira `useInfiniteQuery`; cada leva tem o tamanho de `libraryPageSize` (a preferência continua, agora como tamanho da leva; 0 busca tudo de uma vez), com os mesmos filtros, ordem, letra e campos, e o total na primeira leva;
+    2. `ItemsView.tsx`: desenha os itens de todas as levas já carregadas, com um sentinela no fim que pede a próxima e um indicador pequeno enquanto carrega; trocar ordem, filtro ou letra recomeça do início; o índice alfabético continua filtrando;
+    3. `LibraryToolbar.tsx`: sem as setas de página; o contador mostra o total; `Pagination.tsx` sai de uso;
+    4. "Tocar tudo" e "Aleatório" continuam valendo para a biblioteca inteira, não só para o que já carregou (conferir `PlayAllButton` e `ShuffleButton`);
+    5. telas antigas que ainda paginam: `list.js` (listas por gênero, estúdio, pessoa) e os controladores antigos de filmes, séries, episódios e música; antes, conferir quais ainda são usados pelas rotas (os não usados ficam como estão);
+    6. preferências: o texto da opção passa a dizer que é o tamanho de cada leva;
+    7. testes Vitest (próxima leva, fim da lista, recomeço ao trocar o filtro) e eslint, stylelint e tsc.
+  - **Pesado** (no momento escolhido pelo usuário):
+    1. build;
+    2. E2E: a mídia de teste é pequena, então o teste baixa o tamanho da leva, rola e confere que todos os itens chegam, sem setas, numa grade (filmes) e numa lista (músicas);
+    3. conferência no navegador (desktop e celular);
+    4. E2E completo e regravar as capturas da barra (as setas somem);
+    5. publicar o web no serviço.
+  - **TV:** a rolagem também serve para a TV (Chromium 85 tem `IntersectionObserver`), mas a navegação pelo controle entra no módulo da TV.
+  - **Parte leve feita (06/12, sem commit):**
+    - web novo: `useGetItemsViewByType` com `useInfiniteQuery` e as contas das levas em `components/croma/infiniteList/infiniteList.ts`; sentinela no `ItemsView.tsx`; a barra sem as setas, e o contador com o total;
+    - telas antigas: o `InfiniteScroller` (`infiniteList/infiniteScroller.ts`, com um marcador e `IntersectionObserver`, que descarta a leva pedida antes de trocar o filtro ou a ordem) em `list.js` (também no desktop e no celular: gêneros, estúdios, pastas) e nas abas da TV `movies.js`, `moviecollections.js`, `tvshows.js`, `episodes.js`, `musicalbums.js`, `musicartists.js` e `songs.js`;
+    - preferência renomeada para "Itens carregados por vez na biblioteca" (pt-br e en-us);
+    - Vitest (infiniteList, seções, menu e módulos do Croma), tsc e eslint passaram;
+    - E2E novo: `ferramentas/e2e/test_rolagem_infinita.py` (levas de 2 nas 5 faixas, sem setas, tamanho 0 e o link Músicas do menu).
+  - **Parte pesada feita (06/12):** build de produção (3,7 GB de pico, 62 s) e es-check; E2E completo com 242 passando e 9 capturas do desktop diferentes, todas de propósito (sem as setas, a barra de botões sobe para a linha das abas e a grade ganha cerca de 45 px), regravadas depois de olhar; conferência no navegador no desktop e no celular com levas de 1 (faixas, grade de filmes e lista por gênero completas, sem erro na página); web publicado no serviço (cópia do anterior em `~/.local/share/croma/web.anterior-2026-12-06-2300`). Os testes do servidor descartável não rodaram: a mudança é só do web.
+  - **Pontos em aberto:**
+    - com filtro ativo, "Tocar tudo" e "Aleatório" tocam só o que já carregou (antes, tocavam a página da vez); o certo é buscar a lista filtrada inteira ao tocar;
+    - com a ordem "Aleatória", cada leva vem sorteada de novo, e um item pode repetir na lista;
+    - nas Coleções da TV, o formato `auto` do cartão é calculado por leva e pode mudar no meio da lista;
+    - uma atualização geral da lista (dado do usuário mudou) volta à primeira leva.
 - [~] Página do álbum: faltam as playlists por faixa do espectro (aguarda a regra) e o `FLAC 24/96` (o servidor não dá o formato do álbum).
 - [~] Analisador: no app falta a ponte com o mpv (decidir depois do D07). Mini player: falta o layout da prancha.
+- [x] **Ajustes de 06/12/2026** (pedidos do usuário). **Feitos e publicados no serviço em 06/12 às 21:52, sem commit:** build com 3,6 GB de pico, E2E completo (247 passaram), conferência no navegador (desktop e celular) e o botão principal "Tocar" nas listas de música. A TV fica para o módulo dela. Os três ajustes só mudam o web, sem servidor nem `dotnet`. A ordem vai do menor para o maior. Cada ajuste tem uma parte **leve**, que pode rodar com o PC em uso (no máximo cerca de 1,3 GB e segundos por passo). A parte **pesada** fica para uma rodada só, no fim, no momento que o usuário escolher.
+  - **A · Play do cartão menor** (visto nas Coleções de Músicas; vale para todos os cartões). Leve:
+    - em `card.scss` (`.cardOverlayFab-primary`), reduzir o botão (hoje 3em a 130%) e o crescimento sob o mouse (hoje 1,4×), mantendo um alvo de clique de pelo menos 44 px;
+    - os cartões do React (`CardOverlayButtons.tsx`) usam a mesma classe;
+    - verificar com stylelint do arquivo.
+  - **B · Aleatório e repetir com estado claro.** Causa: `.buttonActive` pinta o botão ligado com a cor principal do tema, que no tema Croma é o Fósforo, quase o mesmo branco do botão desligado. Leve:
+    - no tema Croma (`themes/croma/theme.scss`), o desligado fica em Névoa e o ligado em Fósforo, com uma marca pequena embaixo do ícone na cor da seção (Áudios `#00C000`), seguindo a regra do manual de sinais pequenos;
+    - repetir uma faixa mantém o ícone `repeat_one`;
+    - `aria-pressed` nos botões (`nowPlayingBar.js` e `remotecontrol.js`), para leitores de tela e para o teste conferir o estado;
+    - atinge todo `.buttonActive`: mini player, Tocando agora, controle remoto e o botão de letra;
+    - verificar com Vitest de uma função pura do estado, se houver, mais eslint e stylelint dos arquivos.
+  - **C · Página da playlist ou coleção de música em faixa.** Hoje: a capa de fundo, depois a capa com os nomes ao lado e as faixas numa lista presa à coluna da direita, porque `.collectionItems` fica dentro de `.detailPagePrimaryContent`. Leve, em passos:
+    1. `detailHeader.ts`: função pura com o que vai à direita da capa (quantidade de faixas, duração total, estilos a partir dos gêneros mais comuns das faixas, tags e descrição), com testes Vitest;
+    2. `itemDetails/index.js`: classe de página para coleção de música e playlist de áudio; a lista sai da coluna e vai para baixo de tudo, na largura útil inteira, respeitando o menu lateral;
+    3. opções de exibição (`displaySwitch.ts`): viram um botão pequeno ao lado, que abre as opções num menu;
+    4. lista de faixas (`songList`): colunas a mais na largura nova, mantendo o letreiro;
+    5. estilos em `itemDetail.scss`, `albumTracks.scss` e `songList.scss`; no celular, a faixa de cabeçalho empilha;
+    6. verificar com Vitest de `detailHeader`, `songList` e `collectionDisplay`, eslint e stylelint dos arquivos e `tsc` (cerca de 1,1 GB e 10 s).
+  - **Parte leve feita (06/12, sem commit):**
+    - A: `card.scss`, com 2.75em a 100% e crescimento de 1,1×;
+    - B: `toggleButton.ts` (classe e `aria-pressed`) nos dois players, e no tema Cinza médio desligado e Fósforo com traço verde de 3 px ligado, sem `:is()`, que o Chromium 85 não tem;
+    - C:
+      - `musicList.ts`: kicker "COLEÇÃO" ou "PLAYLIST · λ 530 nm", "N faixas · duração" e os estilos vindos dos gêneros das faixas;
+      - grade com capa e texto em cima e a lista embaixo, na largura inteira (`itemDetail.scss`, só no desktop);
+      - colunas de álbum e ano (`songList.ts`, mais um hook no `listView`), que somem abaixo de 62,5em;
+      - opções de exibição atrás de um botão (`displaySwitch.ts`, com `aria-expanded`);
+    - Vitest dos módulos do Croma (448), tsc, eslint e stylelint passaram;
+    - E2E novos já escritos e ainda não rodados: `test_cartoes_foco`, `test_musicas` (aleatório e repetir), `test_lista_musicas` (página em faixa) e `test_colecoes` (o botão das opções; os antigos passaram a abri-lo antes).
+  - **Visto na conferência (06/12), problema anterior:** uma coleção de música **sem capa** ganha a capa gerada vertical (2:3) e amarela, de Audiovisual, no lugar da quadrada verde. As coleções do Baú têm capa, então só aparece em coleção feita à mão. Corrigir junto da capa gerada do detalhe (D02).
+  - **Pesado** (uma rodada para A, B e C, no momento escolhido pelo usuário):
+    1. build de produção do web: cerca de 3,7 GB de pico com `taskset -c 0-3` e 1 min; é necessário para ver no navegador e para publicar;
+    2. E2E novos: tamanho do play, estado dos botões pelo `aria-pressed` e pela marca, lista na largura inteira, opções atrás do botão;
+    3. conferência no navegador em desktop, celular (390 px) e TV;
+    4. `verificar.sh --so e2e`: servidor de teste mais Chromium, cerca de 15 min e até 1 GB;
+    5. regravar as capturas que mudarem de propósito (detalhe de coleção, Tocando agora), depois de olhar;
+    6. publicar o web no serviço: cópia rápida, sem reiniciar o 8096, com aval.
+  - **Decisões do usuário antes de C (e de B, se a proposta não servir):**
+    - a forma da marca do ligado (a proposta é um traço de 4 px na cor da seção embaixo do ícone);
+    - quais informações a mais em cada faixa (álbum, artista, ano, duração, formato?);
+    - o que é o "número" no cabeçalho da playlist.
 - [ ] **C** mini player e linha de faixa nos estados. **E** falta trocar de faixa, fila e o mini player ao navegar. **M** no app: som pelo mpv, teclas de mídia, analisador. **V** pranchas 17, 18, 20 e 21.
 
 ### D12 · Falado: podcasts e audiolivros
@@ -363,7 +433,7 @@ Tudo funciona, mas o celular recebe os controles do desktop só reacomodados: h�
 
 ## Etapa 4 — Depois
 
-- [ ] **Fluxo de entrada da mídia** (05/12/2026, fora do escopo por enquanto; `specs/fluxo-de-entrada.md`): trazer para o Croma o que o DAG `pipe_spotify` do Airflow faz. Pendentes na fonte, captura agendada ou por botão, conferência ouvindo, correção do link, metadados, integridade e qualidade, aprovação e entrada no acervo; música primeiro, depois todas as mídias. Inclui a **verificação da qualidade dos arquivos** (pedido de 09/11/2026).
+- [ ] **Fluxo de entrada da mídia** (05/12/2026, fora do escopo por enquanto; `specs/fluxo-de-entrada.md`): trazer para o Croma o que o DAG `pipe_spotify` do Airflow faz. Pendentes na fonte, captura agendada ou por botão, conferência ouvindo, correção do link, metadados, integridade e qualidade, aprovação e entrada no acervo; música primeiro, depois todas as mídias. Inclui a **verificação da qualidade dos arquivos** (pedido de 09/11/2026). Em 06/12/2026 o usuário reforçou o pedido: **gerir todas as mídias por dentro do Croma**, ver a integridade dos arquivos e injetar arquivos novos à mão (`specs/fluxo-de-entrada.md`, "Gestão das mídias"). **Plano da gestão das mídias existentes** em `specs/gestao.md` (06/12/2026): fica **no Painel** (decisão do usuário), numa seção "Acervo" do menu dele; o mapa dos processos por tipo de mídia (comuns: Arquivos, Metadados, Imagens, Padrão Baú, Duplicados; próprios: Letras, Legendas, Faixas de áudio, Capítulos, Episódios, Volumes, Dados da foto); **estrutura aprovada pelo usuário em 06/12/2026**: conteúdo no menu, processos nas abas, com uma matriz tipo × processo na Visão geral; etapas G0 a G6. A entrada de mídia nova fica só no alto nível. **Só documentado: a implementação não está marcada**; o usuário decide quando começar.
 - [ ] **Podcasts por assinatura de feed** (plugin próprio no servidor; `specs/secoes.md`, D2).
 - [ ] **Usos extras das telas especiais** (ideia de 14/11/2026, sem prazo): varredura da biblioteca com as barras enchendo, fim do temporizador de dormir e página 404 no estilo do "Sem sinal".
 

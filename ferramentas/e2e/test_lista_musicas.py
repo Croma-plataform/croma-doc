@@ -4,6 +4,8 @@
 - A página da música mostra só a capa quadrada, sem imagem de fundo.
 - No celular (390 px, layout móvel) o detalhe empilha pôster, título e botões; as abas rolam; sem índice alfabético;
   no "Tocando agora" os comandos ficam numa faixa presa embaixo (05/12/2026).
+- A aba Músicas é a lista de todas as faixas: tocar só toca, a faixa atual fica marcada e o título longo passa como
+  letreiro (06/12/2026).
 """
 import re
 from urllib.parse import quote
@@ -65,6 +67,29 @@ def test_tocar_uma_musica_da_colecao_continua_na_seguinte(pagina, layout, ir, mi
     # as faixas de teste têm 8 s: a seguinte da coleção entra sozinha
     pagina.wait_for_function(f'() => document.querySelector("{atual}")?.dataset.id === "{item("Audio", "Faixa 2")}"',
                              timeout=30000)
+
+
+def test_colecao_de_musica_tem_cabecalho_em_faixa_e_lista_na_largura_inteira(pagina, layout, ir, mixtape):
+    """Pedido de 06/12/2026: a capa à esquerda com título, informações e estilos ao lado; a lista de faixas embaixo de
+    tudo, na largura útil inteira (antes ficava presa na coluna à direita do pôster), com o álbum e o ano."""
+    _so_desktop(layout)
+    ir(f'details?id={mixtape}')
+    linhas = pagina.locator('.collectionItems .cromaSongList .listItem')
+    linhas.first.wait_for()
+    detalhe = pagina.locator('#itemDetailPage:not(.hide)')
+    assert 'cromaMusicList' in detalhe.get_attribute('class')
+    assert detalhe.locator('.detailKicker-musicList').text_content().startswith('Coleção')
+    assert detalhe.locator('.itemMiscInfo-primary').text_content().startswith(f'{len(FAIXAS)} faixas')
+    capa = detalhe.locator('.detailImageContainer .card').first.bounding_box()
+    titulo = detalhe.locator('.nameContainer').bounding_box()
+    lista = detalhe.locator('.collectionItems .cromaSongList').bounding_box()
+    # título à direita da capa; a lista começa embaixo da capa, alinhada com ela, e vai até a direita do título
+    assert titulo['x'] >= capa['x'] + capa['width']
+    assert lista['y'] >= capa['y'] + capa['height'] - 1
+    assert abs(lista['x'] - capa['x']) <= 2
+    assert lista['x'] + lista['width'] >= titulo['x'] + titulo['width'] - 2
+    assert linhas.first.locator('.cromaSongColumn-album').count() == 1
+    assert linhas.first.locator('.cromaSongColumn-year').count() == 1
 
 
 def test_pagina_da_musica_nao_tem_fundo(pagina, layout, ir, item):
@@ -244,3 +269,62 @@ def test_celular_cabecalho_curto_com_opcoes_e_recolhe_ao_rolar(celular, bibliote
     celular.mouse.wheel(0, -300)
     celular.wait_for_timeout(800)
     assert barra.bounding_box()['height'] >= aberta - 1
+
+
+# Aba Músicas (pedido do usuário, 06/12/2026): a lista de todas as faixas; tocar numa faixa só toca, a faixa que toca
+# fica marcada e o título longo passa numa linha só, como um letreiro.
+LONGO = ('Symphony No. 6 in F Major, Op. 68, "Pastoral": I. Erwachen heiterer Empfindungen bei der Ankunft '
+         'auf dem Lande (Awakening of happy feelings on arrival in the country)')
+LINHAS_FAIXAS = '.cromaSongList .listItem'
+
+
+def _aba_musicas(pg, biblioteca):
+    pg.ir(f'music?topParentId={biblioteca("Músicas")["id"]}&collectionType=music&tab=1')
+    pg.locator('.MuiTabs-root [role="tab"]', has_text='Músicas').first.click()
+    pg.locator(LINHAS_FAIXAS).first.wait_for()
+    pg.wait_for_timeout(800)
+
+
+@pytest.mark.usuario('tocador')
+def test_celular_aba_musicas_e_a_lista_e_tocar_so_toca(celular, biblioteca, item):
+    _aba_musicas(celular, biblioteca)
+    assert 'tab=5' in celular.url
+    linhas = celular.locator(LINHAS_FAIXAS)
+    assert linhas.count() == len(FAIXAS)
+    assert celular.locator('.card[data-type="Audio"], .card[data-type="MusicAlbum"]').count() == 0
+
+    endereco = celular.url
+    for indice, alvo in ((1, '.listItemBody'), (3, '.listItemImage')):
+        linhas.nth(indice).locator(alvo).first.tap()
+        id_ = linhas.nth(indice).get_attribute('data-id')
+        celular.wait_for_function(
+            f'() => document.querySelector(".cromaSongList .cromaTrackCurrent")?.dataset.id === "{id_}"', timeout=20000)
+        assert celular.url == endereco, 'tocar numa faixa abriu outra tela'
+        assert celular.locator('.cromaSongList .cromaTrackCurrent').count() == 1
+        assert celular.locator('.cromaSongList .cromaTrackCurrent .cromaEqualizer').count() == 1
+    celular.locator('.nowPlayingBar:not(.hide)').wait_for()
+
+
+def test_celular_titulo_longo_passa_como_letreiro(celular, biblioteca):
+    _aba_musicas(celular, biblioteca)
+    linha = celular.locator(LINHAS_FAIXAS).first
+    altura_normal = linha.bounding_box()['height']
+    linha.locator('.listItemBodyText:not(.secondary) bdi').first.evaluate(f'e => e.textContent = {LONGO!r}')
+    texto = linha.locator('.cromaMarqueeText')
+    celular.wait_for_function(
+        '() => document.querySelector(".cromaSongList .listItem .cromaMarqueeText")?.getAnimations().length === 1')
+
+    # uma linha só: a altura não muda e a janela do título não passa da linha
+    assert abs(linha.bounding_box()['height'] - altura_normal) < 1
+    janela = linha.locator('.cromaMarquee').bounding_box()
+    assert janela['x'] + janela['width'] <= CELULAR['width']
+    # vai e volta devagar, até mostrar o fim do título
+    tempo = texto.evaluate('e => e.getAnimations()[0].effect.getComputedTiming()')
+    assert tempo['direction'] == 'alternate' and tempo['iterations'] == float('inf')
+    passo = texto.evaluate('e => e.getAnimations()[0].effect.getKeyframes().at(-1).transform')
+    distancia = float(re.search(r'-([\d.]+)px', passo).group(1))
+    assert distancia > 100
+    assert tempo['duration'] >= distancia / 30 * 1000
+    # as faixas curtas ficam paradas
+    assert celular.locator(f'{LINHAS_FAIXAS} .cromaMarqueeText').nth(1).evaluate('e => e.getAnimations().length') == 0
+    _sem_rolagem_lateral(celular)

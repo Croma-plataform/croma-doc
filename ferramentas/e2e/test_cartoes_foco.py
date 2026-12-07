@@ -59,3 +59,22 @@ def test_etiqueta_de_quantidade_e_fosforo(pagina, ir, biblioteca):
     etiqueta.wait_for()
     fundo = etiqueta.evaluate('e => getComputedStyle(e).backgroundColor')
     assert fundo == 'rgb(242, 242, 240)', f'o fundo da etiqueta devia ser Fósforo, é {fundo}'
+
+
+def test_play_do_cartao_e_pequeno_e_cresce_pouco(pagina, ir, biblioteca):
+    """Pedido de 06/12/2026: o play do cartão deixa o resto do cartão livre para entrar no item (antes 3em a 130%,
+    crescendo 1,4×). Fica com o alvo de 44 px e cresce 10% sob o mouse."""
+    ir(f'movies?topParentId={biblioteca("Filmes")["id"]}&collectionType=movies&tab=1')
+    cartao = pagina.locator('.card').first
+    cartao.wait_for()
+    cartao.hover()
+    play = cartao.locator('.cardOverlayFab-primary')
+    play.wait_for(state='visible')
+    pagina.wait_for_timeout(300)
+    parado = play.bounding_box()
+    imagem = cartao.locator('.cardScalable').bounding_box()
+    assert 40 <= parado['width'] <= 48, parado
+    assert parado['width'] * parado['height'] < 0.1 * imagem['width'] * imagem['height']
+    play.hover()
+    pagina.wait_for_timeout(400)
+    assert play.bounding_box()['width'] <= parado['width'] * 1.15

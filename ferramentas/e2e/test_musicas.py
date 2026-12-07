@@ -160,3 +160,26 @@ def test_tocando_agora_mostra_faixa_a_seguir_formato_e_tempo_que_falta(pagina, i
     pagina.wait_for_function("/^−\\d+:\\d\\d · \\d+:\\d\\d$/.test(document.querySelector('.nowPlayingPage:not(.hide) .cromaNowRemaining').innerText)")
     pagina.screenshot(path='/tmp/claude-1000/tocando.png')
     assert tela.locator('.cromaNowTech-chip').count() >= 1
+
+
+def _cor(locator, pseudo=None):
+    return locator.evaluate('(e, p) => { const c = getComputedStyle(e, p); return [c.color, c.content, c.backgroundColor]; }', pseudo)
+
+
+@pytest.mark.usuario('tocador')
+def test_aleatorio_e_repetir_mostram_quando_estao_ligados(pagina, ir, item):
+    """Pedido de 06/12/2026: ligado, o ícone fica Fósforo com um traço verde (Áudios) embaixo; desligado, Cinza médio
+    e sem traço. O estado também vai em aria-pressed."""
+    _tocar_album(pagina, ir, item)
+    for seletor in ('.nowPlayingBar .btnShuffleQueue', '.nowPlayingBar .toggleRepeatButton'):
+        botao = pagina.locator(seletor)
+        cor, _, _ = _cor(botao)
+        assert cor == 'rgb(138, 139, 142)', (seletor, cor)
+        assert _cor(botao, '::after')[1] in ('none', 'normal')
+        botao.click()
+        pagina.wait_for_function(f'() => document.querySelector("{seletor}").getAttribute("aria-pressed") === "true"')
+        # a cor do botão tem transição: espera ela terminar
+        pagina.wait_for_function(f'() => getComputedStyle(document.querySelector("{seletor}")).color === "rgb(242, 242, 240)"',
+                                 timeout=3000)
+        cor, conteudo, fundo = _cor(botao, '::after')
+        assert conteudo == '""' and fundo == 'rgb(0, 192, 0)', (seletor, conteudo, fundo)

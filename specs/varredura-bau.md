@@ -61,7 +61,8 @@ Formato em `docs/bibliotecas/musicas.md` do DL_HERMES. A biblioteca aponta para 
 - **Faixa** (`BauAudioProvider`, `ILocalMetadataProvider<Audio>`): acha a entrada de `tracks[]` cujo `file` é o nome do MP3. Preenche título, artista, álbum, ano (texto ou número) e o UUID da faixa (`ProviderIds.Bau`). MP3 que não está na lista segue as tags do próprio arquivo. O Jellyfin **une** os artistas da tag com os do arquivo; no acervo os dois coincidem (o `tags.py` grava a tag a partir do JSON).
 - **Capa da faixa** (`BauImageProvider`): `metadata/covers/<id>.jpg` (ou `.png`, `.webp`) vira a imagem principal.
 - **Coleção** (`BauCollectionsPostScanTask`): cada `playlist.json` vira uma coleção (BoxSet) travada, achada pelo `uuid`, com título, descrição, o `type` como tag (`playlist`, `soundtrack`, `artist`), a capa `metadata/cover.<ext>` e as faixas na ordem do arquivo; as regras são as de filmes e séries (item posto à mão sai na varredura, arquivo que some não apaga a coleção). Música usa BoxSet e não Playlist do Jellyfin porque a playlist pertence a um usuário; a coleção pertence à biblioteca (S04, `specs/colecoes.md`).
-- **Artista e álbum:** o Jellyfin os cria das tags das faixas, como sempre; não há leitor próprio, porque o Baú não tem arquivo de artista nem de álbum.
+- **Artista e álbum:** os artistas vêm das tags das faixas, como sempre; não há leitor próprio, porque o Baú não tem arquivo de artista nem de álbum.
+- **Pastas (06/12/2026):** a pasta `tracks/` de uma coleção é uma **pasta comum**, não um álbum, e a pasta da coleção não é um artista (`MusicAlbumResolver`, com `BauLayout.IsMusicTracksFolder`). Antes, o Jellyfin tratava cada playlist como um álbum com o nome e a capa de uma das faixas (a `classicos` virava o álbum "A Man Without Love", com 36 álbuns dentro) e a pasta da coleção como artista: 53 álbuns e 53 artistas falsos no acervo real. O álbum de cada faixa continua no campo `Album`; agrupar os álbuns de verdade pela tag fica para depois. No web, a aba Músicas é a lista de faixas (`specs/secoes.md`).
 - **Testes:** `BauMusicTests` (unidade) e `ferramentas/e2e_servidor/test_bau.py` (varredura de uma pasta de mentira, coleção, capa, `_management` ignorada e pasta da mídia intacta). Conferido também com uma cópia da coleção `avicii` do acervo real (8 faixas, capas e coleção lidas).
 
 ## Podcasts e Livros (20/11/2026, S08)
@@ -122,6 +123,41 @@ A instrução de atualizar os metadados com "Substituir as imagens existentes" f
 
 Correção no `croma-servidor` (`ItemImageProvider.cs`, veja o README dele). Regras daqui em diante:
 
-- O servidor nunca grava nem apaga nada no acervo. Toda opção do Jellyfin que mexe em arquivos é verificada no código antes de ser indicada ao usuário.
+- O servidor nunca apaga nada no acervo, e a varredura não grava nele. A única gravação é a das capas pela edição de imagens, por decisão do usuário de 06/12/2026 (veja "Capas no acervo"): criar arquivos com nome novo e renomear, só nas pastas de imagem do padrão. Toda opção do Jellyfin que mexe em arquivos é verificada no código antes de ser indicada ao usuário.
 - Opções destrutivas são testadas antes numa cópia pequena do acervo, nunca no acervo real.
 - Enquanto o Croma estiver em desenvolvimento, o disco do acervo fica montado só leitura; o usuário remonta para gravação quando for usar o DL_HERMES.
+
+## Capas no acervo (06/12/2026)
+
+Pedido do usuário: cada item já tem um lugar definido para as capas, então o Croma lista o que está lá e, ao adicionar uma capa de fora, aplica o nome do padrão e põe no lugar certo, sem o usuário escolher caminho. Vale para tudo que tem capa.
+
+**Onde fica cada imagem** (a em uso tem o nome do padrão):
+
+| Item | Pasta | Nome |
+|---|---|---|
+| Filme, série | `metadata/images/` | `poster` (capa), `background` (fundo) |
+| Temporada | `metadata/images/` da série | `season_01`… |
+| Coleção de filmes, séries, podcasts ou livros | `collections/<nome>/images/` | `poster`, `background` |
+| Coleção de música (playlist) | `<coleção>/metadata/` | `cover` |
+| Faixa de música | `<coleção>/metadata/covers/` | o nome do MP3 |
+| Programa de podcast, livro | `metadata/` | `cover` |
+| Episódio de podcast | `<programa>/metadata/covers/` | o nome do MP3 |
+
+**Decisões do usuário:**
+
+- **Várias capas por item:** as opções levam o mesmo nome com um número no fim: `cover-2.jpg`, `poster-3.png`, `<faixa>-2.jpg`. A em uso continua com o nome do padrão, e o DL_HERMES e outros programas continuam achando a principal. Em `covers/`, o nome de outra faixa não conta como opção (`song-2.jpg` é a capa da faixa `song-2`).
+- **Trocar a capa troca os nomes:** a escolhida passa a ter o nome do padrão e a antiga fica com o nome da escolhida (cada uma com a sua extensão). A escolha fica no acervo: vale para outros programas e sobrevive a um banco novo.
+- **Gravar no acervo, com regras:** o servidor só cria arquivos com nome novo e renomeia, nas pastas de imagem do padrão. Nunca apaga nem sobrescreve. "Excluir imagem" tira a imagem do item, e o arquivo vira uma opção (`cover.jpg` → `cover-2.jpg`).
+- **Todas as mídias de uma vez.**
+
+**Na edição de imagens do Croma:**
+
+- **Procurar:** o provedor "Baú" vem primeiro, com a em uso e as opções (o nome do arquivo aparece no cartão). Escolher uma troca os nomes. Escolher uma imagem da internet para um item do Baú grava no acervo, como uma enviada.
+- **Enviar:** aceita vários arquivos. O primeiro fica em uso e os outros ficam como opções. Cada um recebe o próximo nome livre. Só JPEG, PNG e WebP.
+- Num item fora do padrão Baú, tudo segue como no Jellyfin.
+
+**Proteções:** o `ImageSaver` do Jellyfin deixou de apagar a imagem anterior quando ela está numa pasta de imagens do Baú. Esse era o mesmo risco do incidente de 08/11, agora também na troca manual. Uma falha no meio de uma troca desfaz as renomeações.
+
+**Atenção:** com o disco do acervo montado só leitura, enviar, escolher ou excluir uma capa de item do Baú dá erro, e nada muda.
+
+Implementação: `croma-servidor/croma/README.md`, "Capas no acervo". Testes: `BauImageStoreTests`, `BauLayoutTests`, `ferramentas/e2e_servidor/test_bau.py` (`test_capas_*`) e `croma-web/src/components/croma/bauImages/bauImages.test.ts`.

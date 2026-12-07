@@ -45,7 +45,23 @@ Registros de sessão e a tabela de estado que ficavam no `CLAUDE.md` e no `PLANO
 
 **Na máquina CintraMan:** a pasta antiga ainda tem o layout anterior (`repos/`, `servidor/`, `identidade/`). Para migrar: dê `git pull` no hub, mova `repos/croma-*` para a raiz do hub (ajustando o `origin` para `https://github.com/Croma-plataform/<repo>.git`; o hub também muda de `origin`), renomeie a pasta para `Croma-plataform`, mova `servidor/jellyfin` e `servidor/dados` para dentro do `croma-servidor` e apague `repos/`, `servidor/` e `patches/`. No `croma-servidor`, rode `git config core.longpaths true`, `git fetch` e `git switch croma`; o script passou para `croma/scripts/iniciar-servidor.ps1` (com o binário oficial: `-Servidor jellyfin`).
 
+## Do PLANO.md: "Onde paramos" (06/12/2026)
+
+- **06/12 (sem commit):** aba **Músicas** virou a lista de todas as faixas (tocar só toca, faixa atual marcada, título longo como letreiro, também na busca, nas playlists, nas coleções e em "Mais disso"); no servidor, a pasta `tracks/` das playlists do Baú deixou de virar álbum e a coleção deixou de virar artista (53 álbuns e 53 artistas falsos no acervo real). Passaram: Vitest dos módulos, tsc, eslint, stylelint, `dotnet test` do Baú e dos resolvedores, servidor descartável 33 e os E2E novos. Depois, **capas no acervo** (`specs/varredura-bau.md`, "Capas no acervo"): a edição de imagens lista a capa em uso e as opções (`cover-2.jpg`…) de qualquer item do Baú, escolher troca os nomes, enviar (vários arquivos) grava com o nome do padrão, e excluir só renomeia. O servidor nunca apaga imagem do Baú (antes, "Excluir imagem" apagava o arquivo do acervo). Passaram: `dotnet test` (Providers 633, Api 156, Implementations 1.081, Integração 133), `dotnet format`, servidor descartável 37 (4 novos de capas), Vitest, eslint e tsc do módulo novo. Depois, build de produção (3,7 GB de pico com `taskset -c 0-3`, 63 s), es-check, eslint, stylelint, tsc, Vitest (567) e E2E (241; `test_colecoes` falhou uma vez e passou sozinho; captura `cabecalho-audios` regravada); a tela de capas foi conferida no navegador (servidor descartável). **Instalado no serviço em 06/12 às 19:41** (o anterior era de 20/11; cópias em `~/.local/share/croma/*.anterior-2026-12-06` e o banco em `croma-servidor/dados/copias/2026-12-06-antes-capas/`). **Falta:** a varredura das bibliotecas (a agendada roda por volta de 01:00, ou "Escanear todas as bibliotecas" no painel), que apaga os álbuns e artistas falsos. **`REINDEX IX_Peoples_NameLower` feito no banco real em 06/12 às 22:47**, com aval do usuário: serviço parado, cópia em `croma-servidor/dados/copias/2026-12-06-antes-reindex/`, `integrity_check` "ok" antes e depois (o problema das 83 entradas visto antes já não aparecia nessa hora) e serviço de volta sem erros.
+
 ## Do PLANO.md: "Onde paramos" (05/12/2026)
+
+- **Último trabalho no código (05/12):**
+  - teste da falha do `PlaybackInfo` (D03);
+  - abas presas ao subtipo (D01, opção A);
+  - aba Temas e etiqueta do tema (D05);
+  - levantamento do celular e "Tocando agora" da música no celular (Etapa 3).
+
+  **`verificar.sh` completo passou em 05/12/2026**, depois de duas correções nas ferramentas:
+  - os dois testes de servidor descartável falavam com o mesmo servidor quando rodavam juntos; agora cada um usa `servidor_teste.instancia`;
+  - o `resvg_py` e o `git-filter-repo` faltavam no Python 3.15 (`CROMA.md`, "Ferramentas").
+
+  Resultado: Vitest 546, `dotnet test` sem falhas, E2E 241 e servidor descartável 33. O pico de memória foi de 6,3 GB, no build de produção; para iterar, o build de desenvolvimento gasta ~2,6 GB, mas muda as capturas **V**. O `dist/` tem o build de produção e **ainda não foi publicado no serviço**.
 
 
 - **Ideia futura: fluxo de entrada da mídia** (05/12, usuário; fora do escopo): controlar no Croma o caminho da mídia até o acervo, do pendente à aprovação, no lugar do DAG `pipe_spotify` do Airflow (`specs/fluxo-de-entrada.md`, Etapa 4).

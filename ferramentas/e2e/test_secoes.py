@@ -99,7 +99,9 @@ def test_cada_secao_tem_cabecalho_com_a_sua_cor(pagina, ir, biblioteca, secao, b
     ('fotos', 'Fotos', 'homevideos'),
 ])
 def test_visual_do_cabecalho_de_cada_secao(pagina, ir, biblioteca, conferir, secao, biblio, rota):
-    ir(f'{rota}?topParentId={biblioteca(biblio)["id"]}&collectionType={rota}&tab=0')
+    # a aba do subtipo aberta: em Músicas, a lista de faixas (tab=5); nas outras, a grade (tab=0)
+    aba = 5 if rota == 'music' else 0
+    ir(f'{rota}?topParentId={biblioteca(biblio)["id"]}&collectionType={rota}&tab={aba}')
     pagina.wait_for_function(
         "(document.querySelector('[data-testid=section-label]')||{textContent:''}).textContent.includes('·')"
         " || document.querySelector('[data-testid=section-label]')")

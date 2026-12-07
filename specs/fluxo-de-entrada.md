@@ -27,6 +27,15 @@ Controlar dentro do Croma **todo o caminho da mídia até o acervo**: descobrir 
 - **Aprovação depende do tipo:** **música sempre manual** (o arquivo pode estar bom e ser a gravação errada: outra versão, ao vivo, cover); **filmes e séries automáticos quando todas as checagens passam** (lá é muito difícil vir a obra errada). Podcasts e livros se decidem quando entrarem.
 - **Nuvem sem restrição:** nenhuma mídia do acervo é única (tudo pode ser baixado de novo), então arquivos e trechos podem ir para o Google Colab. As verificações pesadas vão para lá (o usuário tem créditos com GPU).
 
+## Gestão das mídias (pedido do usuário, 06/12/2026)
+
+O usuário reforçou que quer **gerir todas as mídias por dentro do Croma**: um lugar para **ver a integridade dos arquivos** e para **injetar arquivos e mídias novas**. Isso amplia o desenho acima em dois pontos, ainda a decidir:
+
+- **Entrada manual:** além da captura pela fonte (etapas 1 e 2), escolher arquivos do computador. Eles seguem o mesmo caminho: área de espera, conferência, metadados, integridade, aprovação e entrada no padrão Baú. É o mesmo princípio das capas: o usuário escolhe o arquivo, e o Croma dá o nome e o lugar do padrão.
+- **Integridade do acervo atual:** a pergunta de "Alcance", abaixo, ganha peso. O pedido indica conferir também o que já está no acervo, não só o que entra.
+
+A prioridade continua sendo a do `PLANO.md` (Etapa 4, depois do web completo), até o usuário decidir antecipar.
+
 ## Regras que já valem
 
 - **O acervo é intocável** (`CLAUDE.md`, incidente de 08/11/2026). O que chega fica numa **área de espera fora do acervo**; só a etapa 7 grava, e só no padrão Baú do DL_HERMES. Um único componente grava: copia, confere o `sha256` e só então move, para nunca deixar um arquivo pela metade; depois atualiza o padrão (por exemplo, o `playlist.json`) e pede ao servidor que varra só aquela pasta. Sempre testado numa cópia do acervo antes de valer.

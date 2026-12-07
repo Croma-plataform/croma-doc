@@ -40,7 +40,7 @@ O mesmo esqueleto nas quatro, para a TV ficar previsível no controle:
 | Seção | Resumo | Abas de subtipo |
 |---|---|---|
 | Audiovisual | Continuar assistindo · Próximos episódios · novidades de filmes, séries e documentários | Filmes e Séries em grade 2:3 (séries com `+2` de episódios novos); **Documentários** junta filmes e séries documentais com a etiqueta FILME ou SÉRIE |
-| Áudios | Continuar ouvindo · adicionados · artistas · playlists | Músicas (álbuns, artistas, playlists, gêneros, faixas); Podcasts (programas 1:1 → página do programa, episódios do mais novo ao mais antigo); Audiolivros (capas 1:1) |
+| Áudios | Continuar ouvindo · adicionados (tocar uma faixa só toca) · artistas · playlists | **Músicas: a lista de todas as faixas** (decisão do usuário, 06/12/2026: tocar só toca, a faixa atual fica marcada, título longo passa como letreiro; as playlists do Baú misturam álbuns, `specs/varredura-bau.md`); Podcasts (programas 1:1 → página do programa, episódios do mais novo ao mais antigo); Audiolivros (capas 1:1) |
 | Leitura | Continuar lendo (`VOL. 3 · P. 45 DE 180`) · adicionados por subtipo | Livros 2:3; HQs e Mangás 2:3 agrupados por série |
 
 - **Dois players de áudio:** o de **música** (capa na moldura, analisador de espectro, fila) e o **falado** (podcasts e audiolivros: posição salva, "faltam 3 h 12 min", pulos de 15 e 30 s, velocidade de 0,8× a 2×, capítulos ou notas, temporizador para dormir, sem analisador). O mini player é o mesmo.

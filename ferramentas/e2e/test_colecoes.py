@@ -53,6 +53,15 @@ def test_servidor_recusa_item_de_outra_biblioteca_na_coleção(api_admin, estado
     assert erro.value.code == 400
 
 
+def _opcoes_de_exibicao(pagina):
+    """Abre as opções de exibição, que ficam atrás de um botão pequeno (pedido de 06/12/2026)."""
+    seletor = pagina.get_by_test_id('collection-display-switch')
+    botao = seletor.get_by_role('button', name='Opções de exibição')
+    if botao.get_attribute('aria-expanded') != 'true':
+        botao.click()
+    return seletor
+
+
 def _abrir_colecao(pagina, ir, id_):
     ir(f'details?id={id_}')
     pagina.locator('#itemDetailPage:not(.hide) .collectionItemsContainer .card').first.wait_for()
@@ -64,13 +73,14 @@ def test_mudar_o_modo_de_exibicao_da_colecao_e_ele_fica_gravado(pagina, ir, api_
     _abrir_colecao(pagina, ir, id_)
     cartao = pagina.locator('#itemDetailPage:not(.hide) .collectionItemsContainer .card').first
     assert 'portraitCard' in cartao.get_attribute('class')
-    pagina.get_by_test_id('collection-display-switch').get_by_role('radio', name='Miniatura').click()
+    _opcoes_de_exibicao(pagina).get_by_role('radio', name='Miniatura').click()
     pagina.locator('#itemDetailPage:not(.hide) .collectionItemsContainer .backdropCard').first.wait_for()
     assert pagina.locator('#itemDetailPage:not(.hide) .collectionItemsContainer .portraitCard').count() == 0
     assert api_admin(f'Items?Ids={id_}')['Items'][0]['CollectionDisplayShape'] == 'Thumbnail'
     pagina.reload()
     pagina.locator('#itemDetailPage:not(.hide) .collectionItemsContainer .backdropCard').first.wait_for()
-    marcado = pagina.get_by_test_id('collection-display-switch').get_by_role('radio', name='Miniatura')
+    # com as opções fechadas o rádio não aparece por papel: procura pelo atributo
+    marcado = pagina.get_by_test_id('collection-display-switch').locator('[data-shape="Thumbnail"]')
     assert marcado.get_attribute('aria-checked') == 'true'
 
 
@@ -78,7 +88,7 @@ def test_mudar_o_modo_de_exibicao_da_colecao_e_ele_fica_gravado(pagina, ir, api_
 def test_modo_quadrado_da_colecao_fica_gravado(pagina, ir, api_admin, colecoes):
     id_ = colecoes['Saga E2E']
     _abrir_colecao(pagina, ir, id_)
-    pagina.get_by_test_id('collection-display-switch').get_by_role('radio', name='Quadrado').click()
+    _opcoes_de_exibicao(pagina).get_by_role('radio', name='Quadrado').click()
     pagina.locator('#itemDetailPage:not(.hide) .collectionItemsContainer .squareCard').first.wait_for()
     assert pagina.locator('#itemDetailPage:not(.hide) .collectionItemsContainer .portraitCard').count() == 0
     assert api_admin(f'Items?Ids={id_}')['Items'][0]['CollectionDisplayShape'] == 'Square'
@@ -139,3 +149,15 @@ def test_nao_ha_tela_global_de_colecoes(pagina, ir, colecoes):
     ir('home')
     assert pagina.locator('a[href*="boxsets"]').count() == 0
     assert 'collectionType=boxsets' not in pagina.content()
+
+
+@pytest.mark.usuario('admin')
+def test_opcoes_de_exibicao_ficam_atras_de_um_botao(pagina, ir, colecoes):
+    _abrir_colecao(pagina, ir, colecoes['Saga E2E'])
+    seletor = pagina.get_by_test_id('collection-display-switch')
+    botao = seletor.get_by_role('button', name='Opções de exibição')
+    assert botao.get_attribute('aria-expanded') == 'false'
+    assert not seletor.get_by_role('radio', name='Miniatura').is_visible()
+    botao.click()
+    assert botao.get_attribute('aria-expanded') == 'true'
+    assert seletor.get_by_role('radio', name='Miniatura').is_visible()

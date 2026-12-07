@@ -8,6 +8,7 @@ import shutil
 import subprocess
 import sys
 import time
+import urllib.error
 from pathlib import Path
 
 import pytest
@@ -476,6 +477,20 @@ def test_musica_cria_a_colecao_com_as_faixas_na_ordem_e_a_capa(servidor, musica)
     assert filhos(servidor, c['Id']) == {'Faixa Um do Bau', 'Faixa Dois do Bau'}
 
 
+def test_musica_pasta_da_colecao_nao_vira_album_nem_artista(servidor, musica):
+    """A pasta tracks/ de uma coleção mistura álbuns: é uma pasta comum, e a coleção não vira artista (05/12/2026)."""
+    raiz, _ = musica
+    pastas = st.api('GET', '/Items?Recursive=true&IncludeItemTypes=MusicAlbum,MusicArtist,Folder&Fields=Path',
+                    token=servidor)['Items']
+    da_biblioteca = {i['Path']: i['Type'] for i in pastas if str(raiz) in (i.get('Path') or '')}
+    assert da_biblioteca.get(str(raiz / 'artista-teste' / 'tracks')) == 'Folder'
+    assert da_biblioteca.get(str(raiz / 'artista-teste')) == 'Folder'
+    assert not any(tipo in ('MusicAlbum', 'MusicArtist') for tipo in da_biblioteca.values()), da_biblioteca
+    # os artistas e o álbum continuam nas faixas, vindos do playlist.json e das tags
+    um = next(f for f in itens(servidor, 'Audio') if f['Name'] == 'Faixa Um do Bau')
+    assert um['Album'] == 'Album do Bau' and um['Artists'] == ['Artista de Teste']
+
+
 def test_varrer_musica_nao_grava_na_pasta(servidor, musica):
     raiz, antes = musica
     escanear(servidor)
@@ -657,3 +672,120 @@ def test_varrer_livros_nao_grava_na_pasta(servidor, livros):
     raiz, antes = livros
     escanear(servidor)
     assert fotografar(raiz) == antes, 'a varredura mexeu na pasta dos livros'
+
+
+# Capas no acervo (06/12/2026): o servidor lista a capa em uso e as opções (cover-2.jpg…) na busca de imagens, troca os
+# nomes ao escolher, guarda uma imagem enviada com o nome do padrão e, ao excluir, só renomeia. Nada é apagado nem
+# sobrescrito: cada teste confere os hashes dos arquivos na pasta (de mentira) do acervo.
+def hashes(pasta: Path) -> dict:
+    return {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in pasta.iterdir() if p.is_file()}
+
+
+def imagens_do_bau(token, id_, tipo='Primary'):
+    from urllib.parse import unquote
+    r = st.api('GET', f'/Items/{id_}/RemoteImages?type={tipo}', token=token)
+    do_bau = [i for i in r['Images'] if i['ProviderName'] == 'Baú']
+    return {unquote(i['Url'].rsplit('/', 1)[1]): i['Url'] for i in do_bau}, r['Providers']
+
+
+def colecao_de_musica(token):
+    return next(c for c in itens(token, 'BoxSet') if c['ProviderIds'].get('Bau') == UUID_MUSICA)
+
+
+def enviar_imagem(token, id_, tipo, conteudo: bytes, mime='image/png'):
+    import base64
+    import urllib.request
+    req = urllib.request.Request(f'{st.URL}/Items/{id_}/Images/{tipo}', data=base64.b64encode(conteudo), method='POST')
+    req.add_header('Authorization', st.CABECALHO + f', Token="{token}"')
+    req.add_header('Content-Type', mime)
+    with urllib.request.urlopen(req, timeout=60) as r:
+        return r.status
+
+
+def png(cor: str) -> bytes:
+    return subprocess.run(['ffmpeg', '-v', 'error', '-f', 'lavfi', '-i', f'color=c={cor}:s=60x90', '-frames:v', '1',
+                           '-f', 'image2pipe', '-c:v', 'png', '-'], check=True, capture_output=True).stdout
+
+
+def test_capas_lista_a_em_uso_e_as_opcoes_da_colecao(servidor, musica):
+    import urllib.request
+    raiz, _ = musica
+    meta = raiz / 'artista-teste' / 'metadata'
+    capa(meta / 'cover-2.jpg', 'red')
+    capa(meta / 'cover-5.png', 'blue')
+    c = colecao_de_musica(servidor)
+
+    imagens, provedores = imagens_do_bau(servidor, c['Id'])
+    assert list(imagens) == ['cover.jpg', 'cover-2.jpg', 'cover-5.png']
+    assert provedores[0] == 'Baú'
+    # sem login, como as outras imagens dos itens: o navegador mostra numa tag de imagem
+    with urllib.request.urlopen(f"{st.URL}/{imagens['cover-2.jpg']}", timeout=30) as r:
+        assert r.read() == (meta / 'cover-2.jpg').read_bytes()
+    # um nome que não é da coleção não é servido
+    try:
+        urllib.request.urlopen(f"{st.URL}/Items/{c['Id']}/BauImages/Primary/playlist.json", timeout=30)
+        raise AssertionError('serviu um arquivo que não é imagem do padrão')
+    except urllib.error.HTTPError as e:
+        assert e.code == 404
+
+
+def test_capas_escolher_uma_opcao_troca_os_nomes(servidor, musica):
+    raiz, _ = musica
+    meta = raiz / 'artista-teste' / 'metadata'
+    antes = hashes(meta)
+    c = colecao_de_musica(servidor)
+    tag_antes = c['ImageTags']['Primary']
+    imagens, _ = imagens_do_bau(servidor, c['Id'])
+
+    from urllib.parse import quote
+    st.api('POST', f"/Items/{c['Id']}/RemoteImages/Download?type=Primary&imageUrl={quote(imagens['cover-2.jpg'], safe='')}",
+           token=servidor)
+
+    depois = hashes(meta)
+    assert depois['cover.jpg'] == antes['cover-2.jpg'] and depois['cover-2.jpg'] == antes['cover.jpg']
+    assert sorted(depois.values()) == sorted(antes.values()), 'um arquivo do acervo sumiu ou mudou'
+    assert colecao_de_musica(servidor)['ImageTags']['Primary'] != tag_antes
+    # a varredura lê a mesma capa do disco: a escolha fica
+    escanear(servidor)
+    assert hashes(meta) == depois
+    assert colecao_de_musica(servidor)['ImageTags'].get('Primary')
+
+
+def test_capas_enviar_uma_imagem_guarda_no_acervo_com_o_nome_do_padrao(servidor, podcasts):
+    meta = podcasts[0] / 'nerdcast' / 'metadata'
+    antes = hashes(meta)
+    biblioteca = id_da_biblioteca(servidor, 'Podcasts Bau')
+    programa = st.api('GET', f'/Items?ParentId={biblioteca}', token=servidor)['Items'][0]
+
+    nova = png('yellow')
+    assert enviar_imagem(servidor, programa['Id'], 'Primary', nova) == 204
+
+    depois = hashes(meta)
+    assert set(depois) == set(antes) - {'cover.jpg'} | {'cover.png', 'cover-2.jpg'}
+    assert depois['cover-2.jpg'] == antes['cover.jpg']
+    assert depois['cover.png'] == hashlib.sha256(nova).hexdigest()
+    assert all(depois[nome] == valor for nome, valor in antes.items() if nome != 'cover.jpg')
+    lista, _ = imagens_do_bau(servidor, programa['Id'])
+    assert list(lista) == ['cover.png', 'cover-2.jpg']
+    # uma imagem que não é JPEG, PNG nem WebP é recusada sem tocar no acervo
+    with pytest.raises(urllib.error.HTTPError) as erro:
+        enviar_imagem(servidor, programa['Id'], 'Primary', b'GIF89a', 'image/gif')
+    assert erro.value.code == 400
+    assert hashes(meta) == depois
+
+
+def test_capas_excluir_vira_opcao_e_o_arquivo_fica(servidor, musica):
+    raiz, _ = musica
+    covers = raiz / 'artista-teste' / 'metadata' / 'covers'
+    antes = hashes(covers)
+    faixa = next(f for f in itens(servidor, 'Audio') if f['Name'] == 'Faixa Um do Bau')
+    assert faixa['ImageTags'].get('Primary')
+
+    st.api('DELETE', f"/Items/{faixa['Id']}/Images/Primary", token=servidor)
+
+    depois = hashes(covers)
+    assert depois == {'faixa-um-2.jpg': antes['faixa-um.jpg']}, depois
+    assert not next(f for f in itens(servidor, 'Audio') if f['Name'] == 'Faixa Um do Bau')['ImageTags'].get('Primary')
+    # e volta a ser escolhida pela busca
+    imagens, _ = imagens_do_bau(servidor, faixa['Id'])
+    assert list(imagens) == ['faixa-um-2.jpg']
