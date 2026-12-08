@@ -15,6 +15,7 @@ Marcas: `[x]` feito, `[~]` em parte, `[ ]` a fazer, `[?]` a conferir contra o ma
 - **06/12/2026 (commit e push no fim da sessão):** aba Músicas como lista de faixas, `tracks/` do Baú sem álbuns e artistas falsos, capas no acervo, ajustes de música (play menor, aleatório e repetir, playlist em faixa), link "Músicas" do menu e **rolagem infinita** em todas as listas. Servidor instalado às 19:41 e web publicado às 23:10. `REINDEX IX_Peoples_NameLower` feito no banco real (22:47). Detalhes da sessão em `legado/historico-sessoes.md`. Plano da **gestão das mídias** em `specs/gestao.md`: fica no Painel, estrutura aprovada, só documentado.
 - **Falta no servidor real:** a varredura das bibliotecas (a agendada roda por volta de 01:00, ou "Escanear todas as bibliotecas" no Painel), que apaga os álbuns e artistas falsos.
 - **Próximo, anotado em 06/12:** barra lateral mais enxuta (D01: só o logo no topo, mais estreita, recolher para ícones, seção só expande).
+- **08/12 (feito, testado, commitado e **publicado no serviço** em 08/12; a versão anterior está em `~/.local/share/croma/web.anterior-2026-12-08`):** no `croma-web`, fim do **medidor de volume duplicado** (`volumeosd` do Jellyfin removido do `index.jsx`) e **barra lateral enxuta** (topo só com o logo; seção que só abre e fecha os subtipos; 208 px; botão para recolher só nos ícones, guardado em `localStorage`; estado em `drawerState.ts`). Build de produção em 63 s; e2e completo: 240 passaram, 19 capturas V mudaram só pela barra nova e foram **regravadas** (20 passando). **Em aberto:** em 208 px "Documentários (filmes/séries)" quebram em duas linhas (224 px caberiam em uma; decisão do usuário),; ver a tela no navegador e no `croma-desktop`.
 - **Próximo, no web:**
   1. revisão da experiência no celular (Etapa 3): o "Tocando agora" da música foi feito; seguem o player falado e os achados do levantamento, na ordem combinada com o usuário;
   2. D13 com dados reais (grades por série, `VOL. · P.`, leitor de EPUB e PDF).
@@ -115,10 +116,10 @@ Feito: barra lateral com as seções, cabeçalho com abas e o rótulo `λ 580 nm
 - [ ] **Coleções da seção inteira.** Depende da decisão do usuário sobre o dono das coleções (`specs/colecoes.md`); liga com o item anterior.
 - [?] Barra lateral: 240 px, barra de 4 px e fundo Grafite na ativa, subtipos com ícone sem cor. Falta medir a barra e a cor.
 - [ ] **Barra lateral mais enxuta** (pedidos do usuário, 06/12/2026; anotado para depois, nada feito):
-  - **Topo só com o logo:** tirar o nome do servidor e a versão do canto superior esquerdo (`DrawerHeaderLink.tsx`) e deixar só o logotipo do Croma;
-  - **Mais estreita:** sobra espaço em branco na horizontal; reduzir a largura (hoje 240 px), conferindo os textos mais longos ("Documentários (séries)");
-  - **Recolher para só os ícones:** um botão que recolhe a barra e deixa só os ícones (a casa do Início e os ícones de cada seção e subtipo, os do manual), com a escolha guardada entre visitas;
-  - **Seção só expande:** clicar numa seção (Audiovisual, Áudios…) só abre ou fecha os subtipos embaixo dela, sem trocar de tela; a tela muda ao clicar num subtipo (Músicas, Podcasts…). Hoje clicar na seção abre a primeira biblioteca (`SectionLinks.tsx`; o teste `test_clicar_na_secao_abre_a_primeira_biblioteca` muda junto). Com a barra recolhida, decidir como a seção mostra os subtipos (um menu flutuante ao lado, por exemplo).
+  - [x] (08/12, sem build) **Topo só com o logo:** tirar o nome do servidor e a versão do canto superior esquerdo (`DrawerHeaderLink.tsx`) e deixar só o logotipo do Croma;
+  - [~] (08/12, feito e testado; 208 px, falta decidir 208 ou 224) **Mais estreita:** sobra espaço em branco na horizontal; reduzir a largura (hoje 240 px), conferindo os textos mais longos ("Documentários (séries)");
+  - [~] (08/12, feito e testado) **Recolher para só os ícones:** um botão que recolhe a barra e deixa só os ícones (a casa do Início e os ícones de cada seção e subtipo, os do manual), com a escolha guardada entre visitas;
+  - [~] (08/12, feito e testado) **Seção só expande:** clicar numa seção (Audiovisual, Áudios…) só abre ou fecha os subtipos embaixo dela, sem trocar de tela; a tela muda ao clicar num subtipo (Músicas, Podcasts…). Hoje clicar na seção abre a primeira biblioteca (`SectionLinks.tsx`; o teste `test_clicar_na_secao_abre_a_primeira_biblioteca` muda junto). Com a barra recolhida, decidir como a seção mostra os subtipos (um menu flutuante ao lado, por exemplo).
 
 ### D02 · Componentes comuns
 

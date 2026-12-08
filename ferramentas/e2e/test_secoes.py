@@ -53,9 +53,26 @@ def test_abas_seguem_o_subtipo_escolhido_na_barra_lateral(pagina, ir, biblioteca
     assert '/tv?' in pagina.url
 
 
-def test_clicar_na_secao_abre_a_primeira_biblioteca(pagina, ir):
+def test_clicar_na_secao_so_abre_e_fecha_os_subtipos(pagina, ir):
     ir('home')
-    pagina.locator('.MuiDrawer-root a', has_text='Audiovisual').first.click()
+    url = pagina.url
+    secao = pagina.locator('.MuiDrawer-root [role="button"]', has_text='Audiovisual').first
+    assert secao.get_attribute('aria-expanded') == 'false'
+
+    secao.click()
+    assert secao.get_attribute('aria-expanded') == 'true'
+    assert pagina.locator('.MuiDrawer-root a', has_text='Filmes').count() >= 1
+    assert pagina.url == url            # a seção não troca de tela
+
+    secao.click()
+    assert secao.get_attribute('aria-expanded') == 'false'
+    assert pagina.locator('.MuiDrawer-root a', has_text='Filmes').count() == 0
+
+
+def test_clicar_no_subtipo_troca_a_tela(pagina, ir):
+    ir('home')
+    pagina.locator('.MuiDrawer-root [role="button"]', has_text='Audiovisual').first.click()
+    pagina.locator('.MuiDrawer-root a', has_text='Filmes').first.click()
     pagina.wait_for_url('**/movies?**')
 
 
